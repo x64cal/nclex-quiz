@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NCLEX Quiz</title>
+<meta name="description" content="A free, open-source NCLEX-RN prep tool. Practice questions across every client needs area, select-all-that-apply questions, a lab values drill, and the mnemonics nursing students live on.">
+<meta name="theme-color" content="#0a1016">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NCLEX Quiz">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a1016'/%3E%3Cpath d='M12 5v14M5 12h14' stroke='%237c9cff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#0a1016; --panel:#111c24; --panel2:#15242e; --line:#223542;
+    --ink:#e8f1f4; --dim:#8aa0ab; --cyan:#7c9cff; --lime:#9bec5a; --amber:#f5b445; --red:#ff5a4d;
+    --disp:"Space Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--disp);
+    background-image:radial-gradient(900px 420px at 50% -8%,rgba(124,156,255,.11),transparent 70%);min-height:100vh}
+  .wrap{max-width:800px;margin:0 auto;padding:clamp(16px,4vw,32px) clamp(14px,4vw,26px) 90px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:700;letter-spacing:-.03em;margin:0;display:flex;align-items:center;gap:11px}
+  h1 svg{width:30px;height:30px;color:var(--cyan);filter:drop-shadow(0 0 10px rgba(124,156,255,.4))}
+  .sub{color:var(--dim);font-size:.95rem;margin:0 0 20px}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);padding:3px;border-radius:11px;gap:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--dim);font:600 .82rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:8px 13px;border-radius:8px;cursor:pointer;transition:.12s}
+  .seg button[aria-pressed=true]{background:var(--cyan);color:#060b1f}
+  .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .cat{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .85rem var(--disp);padding:7px 14px;border-radius:999px;cursor:pointer;transition:.12s}
+  .cat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .scoreline{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:.85rem;color:var(--dim);margin-bottom:8px;flex-wrap:wrap}
+  .scoreline b{color:var(--cyan);font-weight:600}
+  .acc{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-bottom:20px}
+  .acc i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px;transition:width .4s}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;padding:5px 11px;border-radius:999px;border:1px solid;margin-bottom:14px}
+  .q{font-size:1.22rem;font-weight:600;margin:0 0 18px;line-height:1.42}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{appearance:none;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 1rem var(--disp);padding:0;border-radius:13px;cursor:pointer;display:flex;align-items:stretch;overflow:hidden;transition:border-color .14s,transform .05s}
+  .opt .ltr{font-family:var(--mono);font-weight:600;color:var(--dim);background:var(--panel2);display:flex;align-items:center;justify-content:center;width:46px;flex:none;border-right:1px solid var(--line);transition:.14s}
+  .opt .txt{padding:14px 16px}
+  .opt:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}
+  .opt:hover:not(:disabled) .ltr{color:var(--cyan)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--lime);background:rgba(155,236,90,.1)}
+  .opt.correct .ltr{background:var(--lime);color:#06210f}
+  .opt.wrong{border-color:var(--red);background:rgba(255,90,77,.1)}
+  .opt.wrong .ltr{background:var(--red);color:#2a0906}
+  .opt.dim{opacity:.45}
+  .verdict{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .verdict-h{padding:15px 18px;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .verdict-h .badge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem}
+  .verdict.good .verdict-h{color:var(--lime)} .verdict.good .badge{background:var(--lime);color:#06210f}
+  .verdict.bad .verdict-h{color:var(--red)} .verdict.bad .badge{background:var(--red);color:#2a0906}
+  .verdict-b{padding:0 18px 18px}
+  .why{font-size:.98rem;color:var(--ink);margin:0}
+  .why b{color:var(--cyan)}
+  .tip{display:flex;gap:11px;margin-top:14px;padding:13px 15px;background:rgba(245,180,69,.1);border:1px solid rgba(245,180,69,.28);border-left:4px solid var(--amber);border-radius:10px;font-size:.95rem}
+  .tip .ic{flex:none;font-size:1.1rem;line-height:1.3}
+  .tip b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:3px}
+  .phone{display:flex;justify-content:center;margin-top:16px}
+  .phone button{appearance:none;border:1px dashed var(--amber);background:rgba(245,180,69,.08);color:var(--amber);font:600 .9rem var(--disp);padding:10px 18px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+  .phone button:hover:not(:disabled){background:rgba(245,180,69,.18)}
+  .phone button:disabled{opacity:.45;cursor:default;border-style:solid}
+  .hint{margin-top:14px;border:1px solid var(--amber);border-left-width:4px;border-radius:12px;background:var(--panel);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;animation:hintin .25s ease}
+  @keyframes hintin{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .hint .ava{font-size:1.6rem;line-height:1;flex-shrink:0}
+  .hint .who{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);margin:0 0 4px}
+  .hint .msg{font-size:.96rem;margin:0}
+  .hint .msg b{color:var(--amber)}
+  .next{appearance:none;border:0;background:var(--cyan);color:#060b1f;font:700 1rem var(--disp);padding:13px 24px;border-radius:12px;cursor:pointer;margin-top:18px}
+  .next:active{transform:translateY(1px)}
+  .studylist{display:flex;flex-direction:column;gap:14px}
+  .scard{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:16px 18px;border-left:4px solid var(--line)}
+  .scard .q{font-size:1.05rem;margin-bottom:11px}
+  .scard .ans{display:flex;gap:8px;color:var(--lime);font-weight:600;margin:0 0 9px}
+  .scard .why{font-size:.94rem;color:var(--dim)}
+  .scard .why b{color:var(--cyan)}
+  .scard .tip{margin-top:12px}
+  .shead{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;margin:24px 0 2px}
+  .shead .dot{width:9px;height:9px;border-radius:50%}
+  .shead:first-child{margin-top:0}
+  /* mnemonics */
+  .mcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;margin-bottom:14px}
+  .mcard-h{display:flex;align-items:baseline;gap:12px;padding:16px 18px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .mcard-h .word{font-family:var(--mono);font-size:1.5rem;font-weight:600;color:var(--cyan);letter-spacing:.02em}
+  .mcard-h .for{color:var(--dim);font-size:.92rem}
+  .mrows{padding:6px 18px 14px}
+  .mrow{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+  .mrow:first-child{border-top:0}
+  .mrow .k{font-family:var(--mono);font-weight:600;color:var(--amber);min-width:34px;font-size:1.05rem}
+  .mrow .v b{color:var(--ink)}
+  .mrow .v{color:var(--dim)}
+  /* select all that apply */
+  .sata{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--amber);border:1px dashed rgba(245,180,69,.5);background:rgba(245,180,69,.08);padding:6px 12px;border-radius:999px;margin:-6px 0 16px}
+  .sata[hidden]{display:none}
+  .opt.multi .ltr{position:relative}
+  .opt.multi.sel{border-color:var(--cyan);background:rgba(124,156,255,.12)}
+  .opt.multi.sel .ltr{background:var(--cyan);color:#060b1f}
+  .opt.missed{border-color:var(--amber);border-style:dashed;background:rgba(245,180,69,.08)}
+  .opt.missed .ltr{background:var(--amber);color:#2a1a02}
+  .opt .flag{margin-left:auto;align-self:center;padding:0 14px;font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);white-space:nowrap}
+  .submit{appearance:none;border:0;background:var(--cyan);color:#060b1f;font:700 1rem var(--disp);padding:13px 24px;border-radius:12px;cursor:pointer;margin-top:16px}
+  .submit:disabled{opacity:.35;cursor:default}
+  .scard-sata{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);border:1px solid rgba(245,180,69,.45);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  /* lab values drill */
+  .lcard{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:26px 20px;text-align:center;margin-bottom:14px}
+  .lname{font-family:var(--mono);font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px}
+  .lval{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .lval small{font-size:.38em;color:var(--dim);font-weight:500;margin-left:6px;letter-spacing:0}
+  .lbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .lbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--disp);padding:15px 8px;border-radius:13px;cursor:pointer;transition:.12s}
+  .lbtn:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}
+  .lbtn:disabled{cursor:default}
+  .lbtn.correct{border-color:var(--lime);background:rgba(155,236,90,.12);color:var(--lime)}
+  .lbtn.wrong{border-color:var(--red);background:rgba(255,90,77,.12);color:var(--red)}
+  .lbtn.dim{opacity:.4}
+  .ltable{width:100%;border-collapse:collapse;font-size:.92rem}
+  .ltable td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+  .ltable tr:first-child td{border-top:0}
+  .ltable td:last-child{font-family:var(--mono);color:var(--cyan);text-align:right;white-space:nowrap}
+  .ltable .grp td{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);background:var(--panel2)}
+  /* study mode: search + collapsible sections + compact cards */
+  .stools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .ssearch{flex:1 1 220px;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 .98rem var(--disp);padding:11px 14px 11px 38px;border-radius:12px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa0ab' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:17px;background-position:12px center}
+  .ssearch:focus{border-color:var(--cyan)}
+  .stoggle{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .stoggle:hover{color:var(--cyan);border-color:var(--cyan)}
+  .scount{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin:-4px 0 12px}
+  .ssec{border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}
+  .ssec + .ssec{margin-top:10px}
+  .ssec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;font-family:var(--mono);font-size:.84rem;text-transform:uppercase;letter-spacing:.07em;user-select:none}
+  .ssec > summary::-webkit-details-marker{display:none}
+  .ssec > summary .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .ssec > summary .num{margin-left:auto;color:var(--dim);font-size:.75rem}
+  .ssec > summary .chev{color:var(--dim);transition:transform .2s;font-size:.8rem}
+  .ssec[open] > summary .chev{transform:rotate(90deg)}
+  .ssec[open] > summary{border-bottom:1px solid var(--line)}
+  .sbody{display:flex;flex-direction:column}
+  .sq{border-top:1px solid var(--line)}
+  .sq:first-child{border-top:0}
+  .sq > summary{list-style:none;cursor:pointer;padding:12px 16px 12px 18px;display:block;position:relative}
+  .sq > summary::-webkit-details-marker{display:none}
+  .sq > summary:hover{background:var(--panel2)}
+  .sq .qq{font-weight:600;font-size:.98rem;line-height:1.4;margin:0 0 5px;padding-right:22px}
+  .sq .aa{color:var(--lime);font-size:.93rem;font-weight:500;margin:0;display:flex;gap:7px}
+  .sq > summary::after{content:"+";position:absolute;right:16px;top:12px;color:var(--dim);font-family:var(--mono);font-size:1rem}
+  .sq[open] > summary::after{content:"\2212"}
+  .sq .more{padding:0 16px 14px 18px}
+  .sq .more .why{font-size:.93rem;color:var(--dim)}
+  .sq .more .tip{margin-top:10px}
+  mark{background:rgba(245,180,69,.3);color:inherit;border-radius:3px;padding:0 1px}
+  .sempty{color:var(--dim);text-align:center;padding:30px 10px;font-size:.95rem}
+  footer{margin-top:44px;text-align:center;font-family:var(--mono);font-size:.78rem;color:var(--dim);line-height:1.7}
+  footer a{color:var(--cyan)}
+  .disclaimer{margin-top:10px;font-size:.72rem}
+</style>
+<style>
+/* Respect iPhone safe areas in standalone (installed) mode so the notch
+   doesn't cover the top and content clears the home indicator. */
+@supports (padding: env(safe-area-inset-top)) {
+  body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  #a2hs { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>NCLEX Quiz</h1>
+    <div class="seg" role="tablist">
+      <button type="button" id="m-quiz" aria-pressed="true">Quiz</button>
+      <button type="button" id="m-study" aria-pressed="false">Study</button>
+      <button type="button" id="m-mem" aria-pressed="false">Memory</button>
+      <button type="button" id="m-flow" aria-pressed="false">Labs</button>
+    </div>
+  </header>
+  <p class="sub">NCLEX-RN prep across every client needs area. Priority, delegation, pharm, and select all that apply, reworded every time.</p>
+
+  <div class="cats" id="cats"></div>
+
+  <section id="quiz">
+    <div class="scoreline">
+      <span>Score <b id="sc-right">0</b>/<span id="sc-total">0</span></span>
+      <span>Streak <b id="sc-streak">0</b> 🔥</span>
+      <span id="sc-pct"></span>
+      <span style="margin-left:auto">Mastered <b id="sc-mastered">0</b>/<span id="sc-pool">0</span></span>
+      <button type="button" id="q-reset" title="Clear mastered progress for this category" style="appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:4px 10px;border-radius:999px;cursor:pointer">Reset</button>
+    </div>
+    <div class="acc"><i id="acc-bar"></i></div>
+    <span class="tag" id="q-cat"></span>
+    <p class="q" id="q-text"></p>
+    <p class="sata" id="q-sata" hidden>☑ Select all that apply</p>
+    <div class="opts" id="q-opts"></div>
+    <div id="q-submit"></div>
+    <div id="q-phone"></div>
+    <div id="q-verdict"></div>
+  </section>
+
+  <section id="study" hidden>
+    <div class="stools">
+      <input type="search" class="ssearch" id="s-search" placeholder="Search questions and answers" autocomplete="off" aria-label="Search questions and answers">
+      <button type="button" class="stoggle" id="s-toggle">Open all</button>
+    </div>
+    <p class="scount" id="s-count"></p>
+    <div id="study-list"></div>
+  </section>
+
+  <section id="memory" hidden>
+    <p class="sub" style="margin-top:-6px">The cheat codes nursing students run on. Antidotes, drug levels, isolation, fetal strips, and the rest.</p>
+    <div id="mem-list"></div>
+  </section>
+
+  <section id="flow" hidden>
+    <p class="sub" style="margin-top:-6px">A lab value pops up. Call it low, normal, or high. Ranges are the common textbook ones, and your school or facility may use slightly different numbers.</p>
+    <div class="scoreline">
+      <span>Streak <b id="l-streak">0</b> 🔥</span>
+      <span>Right <b id="l-right">0</b>/<span id="l-total">0</span></span>
+      <span style="margin-left:auto">Best streak <b id="l-best">0</b></span>
+    </div>
+    <div class="lcard"><div class="lname" id="l-name"></div><div class="lval" id="l-val"></div></div>
+    <div class="lbtns" id="l-btns">
+      <button type="button" class="lbtn" data-v="low">↓ Low</button>
+      <button type="button" class="lbtn" data-v="normal">Normal</button>
+      <button type="button" class="lbtn" data-v="high">↑ High</button>
+    </div>
+    <div id="l-fb"></div>
+    <details class="ssec" style="margin-top:24px"><summary style="color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span>All normal ranges<span class="chev" style="margin-left:auto">▶</span></summary><div id="l-table"></div></details>
+  </section>
+
+  <footer>
+    <div>A free study tool. Open source, works offline, nothing is tracked.</div>
+    <div class="disclaimer">Practice questions for learning, written in the style of the NCLEX-RN. Not affiliated with NCSBN. Lab ranges and guidelines vary, so always go by your program, your facility, and current references.</div>
+  </footer>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const DOMAIN = {
+    safe:   { name:"Safety & Infection",  color:"#7c9cff" },
+    prio:   { name:"Priority & Delegation", color:"#f5b445" },
+    pharm:  { name:"Pharmacology",        color:"#c3f584" },
+    cardio: { name:"Cardiac",             color:"#ff5a4d" },
+    resp:   { name:"Respiratory",         color:"#5ad1ff" },
+    neuro:  { name:"Neuro",               color:"#ffd84d" },
+    endo:   { name:"Endocrine",           color:"#b08bff" },
+    renal:  { name:"Fluids, Lytes & Renal", color:"#4fe3cf" },
+    gi:     { name:"GI & Nutrition",      color:"#9bec5a" },
+    ob:     { name:"Maternity",           color:"#ff9ad5" },
+    peds:   { name:"Pediatrics",          color:"#ffb27a" },
+    psych:  { name:"Mental Health",       color:"#d6a2ff" },
+    care:   { name:"Basic Care & Comfort", color:"#e8f1f4" }
+  };
+  const CATS = { all:{ name:"All", color:"#7c9cff" }, ...DOMAIN };
+
+  // bank: { cat, q, alt:[other wordings], opts:[...], a:index, why, tip, hint }
+  const BANK = [
+    // ---------- Safety & Infection Control ----------
+    { cat:"safe", q:"A client is admitted with active pulmonary tuberculosis. Which precautions does the nurse put in place?", alt:["Which isolation setup is correct for a client with active TB?","A client with suspected active TB needs which precautions?"], opts:["Airborne: negative-pressure room and an N95 respirator","Droplet: private room and a surgical mask","Contact: gown and gloves only","Standard precautions only"], a:0, why:"TB spreads by tiny <b>airborne</b> particles that hang in the air. The client goes in a <b>negative-pressure room</b>, and staff wear a fitted <b>N95</b>. The client wears a surgical mask if they have to leave the room.", tip:"Airborne = My Chicken Hez TB: Measles, Chickenpox (varicella), Herpes zoster (disseminated), TB.", hint:"The germ <b>floats</b> in the air for a long time. A regular mask won't cut it." },
+    { cat:"safe", q:"Before leaving the room of a client with C. diff, the nurse should clean their hands with:", alt:["Which hand hygiene is correct after caring for a client with Clostridioides difficile?","After C. diff care, hands should be cleaned using:"], opts:["Soap and water","Alcohol-based hand rub","Chlorhexidine wipes","Gloves only, no hand washing needed"], a:0, why:"C. diff makes <b>spores</b> that alcohol doesn't kill. Soap, water, and friction physically wash them off. Rooms get cleaned with a bleach-based product.", tip:"C. diff = soap and water + bleach. Alcohol doesn't touch spores.", hint:"This germ makes <b>spores</b>. Alcohol gel just isn't enough." },
+    { cat:"safe", q:"Which client needs droplet precautions?", alt:["Droplet precautions are used for a client with:","Which infection calls for a surgical mask when entering the room?"], opts:["Influenza","Measles","MRSA wound infection","Pulmonary tuberculosis"], a:0, why:"<b>Influenza</b> spreads by large droplets from coughing and sneezing that fall within a few feet, so a <b>surgical mask</b> is enough. Measles and TB are airborne. MRSA in a wound is contact.", tip:"Droplet = big drops that fall fast: flu, pertussis, mumps, rubella, bacterial meningitis.", hint:"Think of the illness that spreads every winter from <b>coughs and sneezes</b>." },
+    { cat:"safe", q:"When taking off PPE, which item does the nurse remove first?", alt:["What is the first piece of PPE removed when doffing?","Doffing PPE starts with removing the:"], opts:["Gloves","Mask","Gown","Goggles"], a:0, why:"<b>Gloves</b> are the most contaminated, so they come off first. Then goggles or face shield, then gown, then the mask or respirator last, and hand hygiene.", tip:"On: gown, mask, goggles, gloves. Off: gloves, goggles, gown, mask.", hint:"Take off the <b>dirtiest</b> thing first." },
+    { cat:"safe", q:"A fire starts in a client's room. What is the nurse's first action?", alt:["Using RACE, what does the nurse do first in a fire?","The first step when discovering a fire in a client's room is to:"], opts:["Rescue the client from immediate danger","Activate the alarm","Close the doors","Use the extinguisher"], a:0, why:"<b>RACE</b>: Rescue, Alarm, Contain, Extinguish. Get the client out of immediate danger first, then pull the alarm.", tip:"RACE: Rescue, Alarm, Contain, Extinguish. PASS: Pull, Aim, Squeeze, Sweep.", hint:"People before property. Who's in <b>danger</b> right now?" },
+    { cat:"safe", q:"Where should a nurse tie a client's wrist restraint?", alt:["A wrist restraint is correctly secured to the:","Which way of securing a restraint is safe?"], opts:["The bed frame, with a quick-release knot","The side rail, with a square knot","The mattress, with a double knot","The headboard, with a tight knot"], a:0, why:"Tie it to the <b>bed frame</b>, which moves with the bed, using a <b>quick-release</b> knot so it can come off fast. A side rail can pull the arm or cause injury when lowered.", tip:"Frame, not rail. Quick release. Two fingers of space under it.", hint:"What part of the bed <b>doesn't move</b> when someone lowers the rails?" },
+    { cat:"safe", q:"Before giving a medication, the nurse confirms the client's identity by checking:", alt:["Which two identifiers are acceptable for client ID?","Correct client identification uses:"], opts:["Name and date of birth","Name and room number","Room number and bed number","Asking 'Are you John Smith?'"], a:0, why:"Use <b>two identifiers</b>, like full name and date of birth, checked against the armband. Room numbers change, and asking a yes-or-no question lets a confused client just say yes.", tip:"Two identifiers, never the room number.", hint:"Rooms change. Pick two things that are <b>always true</b> about the person." },
+    { cat:"safe", q:"Which infections require contact precautions? Select all that apply.", alt:["Contact precautions are needed for which conditions? Select all that apply.","Which clients need a gown and gloves for room entry? Select all that apply."], opts:["MRSA","C. diff","VRE","Scabies","Pulmonary TB","Influenza"], a:[0,1,2,3], why:"<b>MRSA, C. diff, VRE, and scabies</b> spread by touch, so contact precautions with a gown and gloves. TB is airborne and influenza is droplet.", tip:"Contact = things you touch: MRSA, VRE, C. diff, scabies, lice, RSV, wound drainage.", hint:"Which ones spread when you <b>touch</b> the person or their stuff?" },
+    { cat:"safe", q:"A client with neutropenia is on protective precautions. Which visitor action needs the nurse to step in?", alt:["Which item should NOT be brought into a neutropenic client's room?","For a client with a very low WBC count, the nurse removes:"], opts:["Bringing in fresh flowers","Washing hands before entering","Wearing a mask","Bringing a book from home"], a:0, why:"<b>Fresh flowers and plants</b> carry bacteria and fungi in the water and soil. Neutropenic clients also avoid raw fruits and vegetables and anyone who's sick.", tip:"Neutropenic: no flowers, no raw produce, no sick visitors.", hint:"What sits in <b>dirty water</b> on the windowsill?" },
+    { cat:"safe", q:"A nurse gets a needlestick from a used needle. What's the first action?", alt:["Right after a needlestick injury, the nurse should:","What does the nurse do immediately after a needlestick?"], opts:["Wash the area with soap and water","Report to employee health","Squeeze bleach onto the wound","Finish the task, then report"], a:0, why:"<b>Wash with soap and water</b> right away, then report it and follow the exposure protocol, which may include post-exposure prophylaxis that works best when started early.", tip:"Wash, report, follow up. Never recap a used needle.", hint:"First aid for any cut starts with <b>cleaning</b> it." },
+    { cat:"safe", q:"A client's radioactive cervical implant falls out onto the bed. What should the nurse do?", alt:["A brachytherapy implant is found dislodged in the bed. The nurse should:","If a sealed radiation implant comes out, the nurse:"], opts:["Pick it up with long-handled forceps and put it in the lead container","Pick it up with gloved hands and reinsert it","Leave it and call housekeeping","Throw it in the biohazard bag"], a:0, why:"Never touch it with hands. Use the <b>long-handled forceps</b> and place it in the <b>lead container</b> kept in the room, then notify radiation safety. The nurse never reinserts it.", tip:"Radiation safety: time, distance, shielding.", hint:"You want as much <b>distance</b> as you can between your hands and that thing." },
+    { cat:"safe", q:"Which intervention best prevents falls for an older adult client at night?", alt:["Which is the best fall prevention measure?","To reduce fall risk, the nurse should:"], opts:["Keep the bed low with the call light in reach","Raise all four side rails","Apply a vest restraint","Dim all the lights completely"], a:0, why:"<b>Low bed, locked wheels, call light in reach</b>, nonskid socks, and a night light. Four raised rails count as a restraint and clients climb over them, which makes falls worse.", tip:"Low and locked, light on, call light in reach.", hint:"If they do fall, you want them falling the <b>shortest</b> distance." },
+    { cat:"safe", q:"Which statement shows the nurse understands sharps safety?", alt:["Which is correct handling of a used needle?","What's the safe way to deal with a used syringe?"], opts:["Put the uncapped needle in the sharps container right away","Recap it with two hands to be safe","Break the needle off first","Set it on the tray and dispose later"], a:0, why:"<b>Don't recap</b>. Drop it straight into a sharps container at the point of use. If recapping is ever unavoidable, use the one-handed scoop.", tip:"Never recap, never bend, never leave it lying around.", hint:"Most needlesticks happen when people try to <b>put the cap back on</b>." },
+
+    // ---------- Priority & Delegation ----------
+    { cat:"prio", q:"Which client should the nurse see first?", alt:["After shift report, which client is the priority?","Which client needs the nurse's attention first?"], opts:["Post-op client with a respiratory rate of 8 after morphine","Client rating pain 6/10 who's due for meds in an hour","Client with diabetes due for scheduled insulin","Client asking about discharge teaching"], a:0, why:"A respiratory rate of <b>8 after an opioid</b> is breathing, the B in ABCs, and points to opioid-induced respiratory depression. The others are real needs but not life-threatening right now.", tip:"Airway, Breathing, Circulation, then everything else.", hint:"Run the <b>ABCs</b>. Who has a problem with the A or the B?" },
+    { cat:"prio", q:"A client is 6 hours post-thyroidectomy. Which finding is the priority?", alt:["Which post-thyroidectomy finding needs action first?","After a thyroidectomy, which is most urgent?"], opts:["New high-pitched noise when breathing in","Incision pain of 5/10","Hoarse voice","Mild nausea"], a:0, why:"<b>Stridor</b> means the airway is narrowing, from swelling, bleeding, or a low calcium spasm. That's an airway emergency. Some hoarseness is expected after surgery near the voice box.", tip:"Stridor = airway trouble. Keep a trach kit at the bedside after neck surgery.", hint:"That noise means air is having a hard time getting <b>in</b>." },
+    { cat:"prio", q:"Which task can the nurse delegate to assistive personnel (a CNA)?", alt:["Which task is appropriate for the nurse to give to a nursing assistant?","The RN can delegate which of these to a UAP?"], opts:["Ambulating a stable client on post-op day 2","Assessing a new admission","Teaching a client to self-inject insulin","Evaluating a client's response to pain medicine"], a:0, why:"Assistive personnel can do routine care for <b>stable</b> clients, like walking, bathing, feeding, and vital signs. The RN keeps <b>assessment, teaching, and evaluation</b>.", tip:"Don't delegate what you EAT: Evaluate, Assess, Teach. Or anything unstable.", hint:"You're a CNA. Which one of these would you actually be <b>allowed</b> to do?" },
+    { cat:"prio", q:"Which task is appropriate for the RN to assign to an LPN?", alt:["The RN can assign which task to a licensed practical nurse?","Which is within the LPN's scope?"], opts:["Giving scheduled oral meds to a stable client","Doing the admission assessment","Creating the initial care plan","Caring for a client who just became unstable"], a:0, why:"LPNs can give meds and do treatments for <b>stable, predictable</b> clients and collect data. Initial assessments, care plans, and unstable clients stay with the RN.", tip:"LPN: stable and predictable. RN: new, unstable, assessing, planning, teaching.", hint:"Which one is <b>routine</b> with a client who isn't going downhill?" },
+    { cat:"prio", q:"Which tasks can be delegated to assistive personnel? Select all that apply.", alt:["Which of these can a nursing assistant be assigned? Select all that apply.","Appropriate UAP tasks include which? Select all that apply."], opts:["Taking vital signs on a stable client","Giving a bed bath","Measuring and recording intake and output","Assessing a new pressure injury","Teaching crutch walking","Evaluating if a pain med worked"], a:[0,1,2], why:"<b>Vital signs on stable clients, bathing, and I&O</b> are routine tasks. Assessing, teaching, and evaluating need the RN.", tip:"If it needs judgment, it stays with the RN.", hint:"Pick the ones you've done on <b>your own shifts</b>." },
+    { cat:"prio", q:"Using Maslow's hierarchy, which need does the nurse address first?", alt:["According to Maslow, which comes first?","Which need is the most basic in Maslow's pyramid?"], opts:["Physiological needs like oxygen and fluids","Safety and security","Love and belonging","Self-esteem"], a:0, why:"<b>Physiological</b> needs, like air, water, food, and elimination, are the base. Then safety, then love and belonging, then esteem, then self-actualization.", tip:"Physical first, then safety, then the feelings.", hint:"Can you work on someone's self-esteem if they <b>can't breathe</b>?" },
+    { cat:"prio", q:"A post-op day 1 client suddenly has shortness of breath and sharp chest pain. What does the nurse suspect?", alt:["Sudden dyspnea and chest pain after surgery most likely means:","Which complication fits sudden SOB, chest pain, and tachycardia after surgery?"], opts:["Pulmonary embolism","Expected post-op pain","Anxiety","Constipation"], a:0, why:"Sudden <b>dyspnea, chest pain, and tachycardia</b> after surgery or immobility is a <b>PE</b> until proven otherwise. Raise the head of the bed, give oxygen, and call the provider now.", tip:"Post-op + sudden SOB + chest pain = PE.", hint:"Clots form in the legs of people who've been lying in bed. Where can they <b>travel</b>?" },
+    { cat:"prio", q:"What's the first step of the nursing process?", alt:["ADPIE starts with:","The nursing process begins with:"], opts:["Assessment","Diagnosis","Planning","Implementation"], a:0, why:"<b>ADPIE</b>: Assessment, Diagnosis, Planning, Implementation, Evaluation. On NCLEX, if you don't have enough data, the answer is usually to assess first.", tip:"When in doubt on NCLEX, assess before you act, unless it's an emergency.", hint:"You can't fix it until you've <b>checked</b> it." },
+    { cat:"prio", q:"After a cardiac cath through the femoral artery, which finding needs immediate action?", alt:["Which post-cath finding is the priority?","A client just back from a femoral cardiac cath has which urgent finding?"], opts:["The foot on the affected leg is cool and pale with a weak pulse","Mild groin tenderness","Needing to urinate","Asking for something to eat"], a:0, why:"A <b>cool, pale foot with a weak pulse</b> means blood flow to the leg is blocked, from a clot or bleeding. Report it immediately. Mild soreness and needing to pee are expected.", tip:"After a cath: check the site, pulses, color, and temp below it. Keep the leg straight.", hint:"Check what's <b>downstream</b> of the puncture site." },
+    { cat:"prio", q:"In a mass casualty event, which triage color goes to someone walking around with minor cuts?", alt:["The walking wounded with minor injuries get which tag?","Minor injuries that can wait hours are tagged:"], opts:["Green","Red","Yellow","Black"], a:0, why:"<b>Green</b> is minor, the walking wounded. <b>Red</b> is immediate and life-threatening but saveable. <b>Yellow</b> is serious but can wait. <b>Black</b> is deceased or expected to die.", tip:"Red now, yellow soon, green later, black gone.", hint:"Think of a <b>traffic light</b>. Which color means you can go?" },
+    { cat:"prio", q:"Who is responsible for explaining a surgery's risks and getting informed consent?", alt:["Informed consent is obtained by the:","The nurse's role in informed consent is to:"], opts:["The surgeon or provider doing the procedure","The nurse","The charge nurse","The client's family"], a:0, why:"The <b>provider</b> explains the procedure, risks, and alternatives. The nurse can <b>witness</b> the signature and make sure the client understands. If they don't, the nurse calls the provider back.", tip:"Provider explains, nurse witnesses.", hint:"Who is actually <b>doing</b> the surgery?" },
+    { cat:"prio", q:"In an SBAR handoff, the part where the nurse says what they want done is the:", alt:["In SBAR, 'I think the client needs a chest X-ray' falls under:","Which SBAR part is the nurse's request to the provider?"], opts:["Recommendation","Situation","Background","Assessment"], a:0, why:"<b>Recommendation</b> is what you're asking for. Situation is what's happening now, Background is the history, and Assessment is what you think is going on.", tip:"Situation, Background, Assessment, Recommendation.", hint:"It's the <b>R</b>." },
+
+    // ---------- Pharmacology ----------
+    { cat:"pharm", q:"Before giving digoxin, the nurse checks the apical pulse. The nurse should hold the dose if the pulse is below:", alt:["Digoxin is usually held for an adult apical pulse under:","At what adult heart rate does the nurse hold digoxin?"], opts:["60 beats per minute","80 beats per minute","100 beats per minute","50 beats per minute"], a:0, why:"Digoxin slows the heart. Count the <b>apical</b> pulse for a <b>full minute</b> and hold it if it's under <b>60</b> in an adult, then notify the provider.", tip:"Dig: apical pulse, full minute, hold under 60. Low potassium raises toxicity risk.", hint:"It's the same number as the bottom of a <b>normal adult</b> heart rate." },
+    { cat:"pharm", q:"Which finding suggests digoxin toxicity?", alt:["Early signs of digoxin toxicity include:","A client on digoxin reports which warning sign?"], opts:["Nausea, poor appetite, and yellow-green halos around lights","Dry cough","Orange urine","Ringing in the ears"], a:0, why:"<b>GI upset</b> (nausea, vomiting, poor appetite) comes first, plus <b>vision changes</b> like yellow-green halos, and dysrhythmias. Therapeutic level is about 0.5 to 2.0 ng/mL.", tip:"Dig toxicity: GI first, then halos. Antidote is digoxin immune fab.", hint:"Think <b>stomach</b> and <b>eyes</b>." },
+    { cat:"pharm", q:"Which lab does the nurse watch for a client on warfarin?", alt:["Warfarin therapy is monitored with:","A client on warfarin needs which lab checked?"], opts:["PT/INR","aPTT","Platelet count only","Potassium"], a:0, why:"Warfarin is tracked with <b>PT/INR</b>. A therapeutic INR is usually <b>2 to 3</b>. The antidote is <b>vitamin K</b>. Teach consistent vitamin K intake from leafy greens, not avoiding them completely.", tip:"Warfarin: INR, vitamin K. Heparin: aPTT, protamine.", hint:"War-<b>f</b>arin and P<b>T</b> go together. The other one goes with heparin." },
+    { cat:"pharm", q:"A client on a heparin drip is bleeding heavily. Which antidote should be ready?", alt:["The antidote for heparin is:","Heparin overdose is reversed with:"], opts:["Protamine sulfate","Vitamin K","Naloxone","Flumazenil"], a:0, why:"<b>Protamine sulfate</b> reverses heparin. Heparin is monitored with the <b>aPTT</b>, usually kept at 1.5 to 2.5 times normal.", tip:"Heparin → aPTT → protamine.", hint:"It's a <b>protein</b>-sounding name that starts with P." },
+    { cat:"pharm", q:"A post-op client on morphine has a respiratory rate of 6 and is hard to wake. Which drug does the nurse expect to give?", alt:["Opioid-induced respiratory depression is reversed with:","Which medication reverses an opioid overdose?"], opts:["Naloxone","Flumazenil","Protamine","Atropine"], a:0, why:"<b>Naloxone</b> reverses opioids. It wears off faster than many opioids, so keep watching for the depression to come back. Flumazenil is for benzos.", tip:"Opioids → naloxone. Benzos → flumazenil.", hint:"It's what EMS sprays up the <b>nose</b> for overdoses." },
+    { cat:"pharm", q:"A client taking furosemide should be watched closely for:", alt:["Which electrolyte problem is most common with furosemide?","Loop diuretics like furosemide can cause:"], opts:["Low potassium","High potassium","High sodium","Low glucose"], a:0, why:"Furosemide dumps water and <b>potassium</b>. Watch for <b>hypokalemia</b>: weakness, leg cramps, and dysrhythmias. Encourage potassium-rich foods if ordered.", tip:"Lasix loses K. Spironolactone saves K.", hint:"It makes you pee out a lot, including an electrolyte that starts with <b>K</b>." },
+    { cat:"pharm", q:"A client on spironolactone asks about salt substitutes. The nurse says:", alt:["Which teaching is important for a client on spironolactone?","A client on a potassium-sparing diuretic should avoid:"], opts:["Avoid them because most contain potassium","They're a great way to cut sodium","Use them only at dinner","They're fine in any amount"], a:0, why:"Spironolactone <b>keeps potassium</b> in the body. Most salt substitutes are <b>potassium chloride</b>, so they can push the client into <b>hyperkalemia</b>.", tip:"Potassium-sparing diuretic + salt substitute = high K.", hint:"Read the label on a salt substitute. What's it <b>made of</b>?" },
+    { cat:"pharm", q:"A client on lisinopril calls and says their lips and tongue are swelling. The nurse tells them to:", alt:["Lip and tongue swelling on an ACE inhibitor means:","Which ACE inhibitor side effect is an emergency?"], opts:["Call 911 or get emergency care now","Take an antihistamine and wait","Skip tomorrow's dose","Drink cold water"], a:0, why:"That's <b>angioedema</b>, which can close the airway. It's an emergency, and the drug gets stopped for good. A dry, nagging cough is the common, less dangerous side effect.", tip:"-pril: dry cough is annoying, angioedema is deadly.", hint:"Swelling of the lips and tongue is close to the <b>airway</b>." },
+    { cat:"pharm", q:"When should insulin lispro be given?", alt:["Rapid-acting insulin like lispro is given:","Correct timing for insulin lispro is:"], opts:["Within 15 minutes before a meal","At bedtime","Once daily at the same time no matter what","An hour after eating"], a:0, why:"Lispro (and aspart) is <b>rapid-acting</b>. It starts working in about 15 minutes, so give it <b>right before eating</b>. If the meal doesn't show up, the client can go low.", tip:"Rapid-acting: food on the tray before you push it in.", hint:"It's called <b>rapid</b>-acting for a reason." },
+    { cat:"pharm", q:"When mixing regular and NPH insulin in one syringe, the nurse draws up:", alt:["Mixing insulins: which goes in the syringe first?","When combining regular and NPH insulin, which is drawn first?"], opts:["Regular first, then NPH","NPH first, then regular","Either order","They should never be mixed"], a:0, why:"<b>Clear before cloudy</b>. Draw up regular (clear) first so the NPH (cloudy) doesn't contaminate the regular vial. Inject air into NPH first, then regular.", tip:"Clear before cloudy. RN: Regular then NPH.", hint:"<b>Clear</b> before <b>cloudy</b>." },
+    { cat:"pharm", q:"Which teaching is right for levothyroxine?", alt:["How should a client take levothyroxine?","Levothyroxine is best taken:"], opts:["On an empty stomach in the morning","With a big breakfast","At bedtime with milk","Only when tired"], a:0, why:"Take it <b>in the morning on an empty stomach</b>, usually 30 to 60 minutes before breakfast, with water. Calcium, iron, and antacids block absorption. It's lifelong, and toxicity looks like hyperthyroidism.", tip:"Levo: morning, empty stomach, same time daily, for life.", hint:"Food and some minerals block how much gets <b>absorbed</b>." },
+    { cat:"pharm", q:"A client on metformin is scheduled for a CT scan with iodine contrast. The nurse expects:", alt:["Why is metformin held around iodinated contrast?","Metformin and IV contrast: the nurse knows that:"], opts:["Metformin is held around the scan to prevent lactic acidosis","Metformin dose is doubled","Contrast can't be given to diabetics","Nothing changes"], a:0, why:"Contrast can stress the kidneys, and metformin plus kidney trouble can cause <b>lactic acidosis</b>. It's usually <b>held</b> and restarted about 48 hours after, once kidney function checks out.", tip:"Metformin + contrast = hold it, check kidneys, restart.", hint:"Contrast can hurt the <b>kidneys</b>, and that's how metformin leaves the body." },
+    { cat:"pharm", q:"A client on lithium should be taught to:", alt:["Which teaching helps prevent lithium toxicity?","A client on lithium needs to:"], opts:["Keep salt and fluid intake steady","Cut salt way down","Limit fluids to 1 liter a day","Take extra doses when manic"], a:0, why:"Lithium acts like sodium in the body. <b>Low sodium or dehydration</b> makes the body hold onto lithium and raises toxicity risk. Therapeutic level is about <b>0.6 to 1.2 mEq/L</b>.", tip:"Lithium: steady salt, 2 to 3 L of fluid, watch sweating, vomiting, diarrhea.", hint:"Lithium and <b>sodium</b> trade places in the body." },
+    { cat:"pharm", q:"A client taking an MAOI should avoid which foods?", alt:["MAOI teaching includes avoiding:","Which foods can cause a hypertensive crisis on an MAOI?"], opts:["Aged cheese, cured meats, and tap beer","Fresh chicken and rice","Apples and bananas","Plain oatmeal"], a:0, why:"Foods high in <b>tyramine</b>, like aged cheese, cured meats, soy sauce, and tap beer, can cause a <b>hypertensive crisis</b>. A pounding headache is the warning sign.", tip:"MAOI + tyramine = BP through the roof.", hint:"Think of foods that are <b>aged</b> or fermented." },
+    { cat:"pharm", q:"A client getting IV vancomycin gets a red, flushed neck and face. The nurse should first:", alt:["Flushing of the face and neck during vancomycin means:","Vancomycin infusion reaction is prevented by:"], opts:["Stop or slow the infusion","Speed up the infusion to finish it","Give it IV push instead","Ignore it, it's expected"], a:0, why:"That's a <b>vancomycin infusion reaction</b> (old name red man syndrome) from running it too fast. Stop or slow it, and give it over <b>at least 60 minutes</b>. Also watch trough levels and kidney function.", tip:"Vanco: slow infusion, watch troughs, kidneys, and ears.", hint:"It happens when the drug goes in too <b>fast</b>." },
+    { cat:"pharm", q:"Which statement shows the client understands nitroglycerin tablets?", alt:["Correct teaching for sublingual nitroglycerin is:","How should a client use SL nitroglycerin for chest pain?"], opts:["If pain isn't better 5 minutes after the first tablet, I'll call 911","I can take as many as I need","I'll swallow it with water","I'll keep them in my pocket in a plastic bag"], a:0, why:"Put it <b>under the tongue</b>. If the pain isn't better or is worse <b>5 minutes after the first dose</b>, call 911. Up to 3 doses 5 minutes apart. Keep it in the dark glass bottle and sit down first, since it can drop BP.", tip:"Nitro: sit, under the tongue, 5 minutes, call 911 if no better.", hint:"Chest pain that doesn't respond to the first dose could be a <b>heart attack</b>." },
+    { cat:"pharm", q:"Which order should the nurse question?", alt:["Which medication order is unsafe?","The nurse should clarify which order?"], opts:["Potassium chloride 20 mEq IV push","Potassium chloride 20 mEq diluted in IV fluid over 2 hours","Furosemide 20 mg IV push","Ondansetron 4 mg IV push"], a:0, why:"<b>Never give potassium IV push</b>. It can stop the heart. IV potassium is always diluted and run slowly on a pump.", tip:"K never IV push. Ever.", hint:"One of these can cause <b>cardiac arrest</b> if pushed." },
+    { cat:"pharm", q:"A client with diabetes is starting metoprolol. The nurse teaches that:", alt:["Beta blockers in diabetics can:","What's the key diabetic teaching for a beta blocker?"], opts:["It can hide the fast heartbeat of low blood sugar","It raises blood sugar a lot","It cures high blood sugar","It has to be taken with insulin"], a:0, why:"Beta blockers block the <b>tachycardia and shakiness</b> that warn of hypoglycemia. Sweating usually still happens. Teach checking glucose more often. Also hold for low HR or BP.", tip:"-olol: hold for HR under 60 or low BP, and it masks hypoglycemia.", hint:"Low blood sugar normally makes your heart <b>race</b>. What do beta blockers do to heart rate?" },
+    { cat:"pharm", q:"A client starting rifampin for TB should be told that:", alt:["Rifampin teaching includes:","Which side effect of rifampin is expected?"], opts:["Urine, sweat, and tears may turn orange","It turns the skin blue","It causes hair loss","It has to be taken for only 3 days"], a:0, why:"Rifampin turns body fluids <b>orange-red</b>. It's harmless but can stain contact lenses. It's also hard on the liver and makes birth control pills less effective.", tip:"Rifampin = red-orange fluids. Isoniazid = take B6 for nerves.", hint:"<b>Rif</b> sounds like <b>red</b>." },
+    { cat:"pharm", q:"Which statements show the client understands statin teaching? Select all that apply.", alt:["Correct statin teaching includes which? Select all that apply.","A client on atorvastatin should know which? Select all that apply."], opts:["I'll report unexplained muscle pain or weakness","I'll get my liver labs checked as ordered","I'll avoid large amounts of grapefruit juice","If I miss a dose I'll double the next one","I can stop once my cholesterol is normal"], a:[0,1,2], why:"Report <b>muscle pain</b> (rhabdomyolysis risk), get <b>liver labs</b>, and limit <b>grapefruit juice</b>, which raises levels of some statins. Don't double doses, and don't stop on your own.", tip:"Statins: muscles, liver, grapefruit.", hint:"Which ones sound like <b>safe</b> habits?" },
+    { cat:"pharm", q:"Which medication reverses a benzodiazepine overdose?", alt:["The antidote for a benzo overdose is:","A client who took too much lorazepam may receive:"], opts:["Flumazenil","Naloxone","Acetylcysteine","Vitamin K"], a:0, why:"<b>Flumazenil</b> reverses benzodiazepines. Use it carefully because it can cause seizures in people who take benzos long-term.", tip:"Benzo → flumazenil. Tylenol → acetylcysteine.", hint:"Both the drug class and the antidote have a <b>z</b> in them." },
+    { cat:"pharm", q:"The antidote for an acetaminophen overdose is:", alt:["Acetaminophen toxicity is treated with:","Which drug protects the liver after a Tylenol overdose?"], opts:["Acetylcysteine","Naloxone","Protamine","Atropine"], a:0, why:"<b>Acetylcysteine</b> protects the liver. It works best when given early. Max acetaminophen for most adults is 4 g a day, lower with liver disease or alcohol use.", tip:"Tylenol overdose = liver damage = acetylcysteine.", hint:"It's also used to thin <b>mucus</b>, and it starts with 'acetyl'." },
+    { cat:"pharm", q:"A client on phenytoin should be taught to:", alt:["Phenytoin teaching includes:","Which side effect of phenytoin calls for good oral care?"], opts:["Brush, floss, and see the dentist regularly","Expect weight loss","Stop it if they feel fine","Take it only during seizures"], a:0, why:"Phenytoin causes <b>gum overgrowth</b> (gingival hyperplasia), so good oral care matters. Therapeutic level is about <b>10 to 20 mcg/mL</b>. Don't stop it suddenly.", tip:"Phenytoin: gums, levels 10 to 20, never stop suddenly.", hint:"It affects the <b>gums</b>." },
+    { cat:"pharm", q:"A client taking isoniazid is also prescribed vitamin B6 to prevent:", alt:["Why is pyridoxine given with isoniazid?","Vitamin B6 with INH prevents:"], opts:["Peripheral neuropathy","Orange urine","Low blood sugar","Hair loss"], a:0, why:"Isoniazid can cause <b>peripheral neuropathy</b>, like numbness and tingling in hands and feet. <b>Pyridoxine (B6)</b> prevents it. INH is also hard on the liver, so no alcohol.", tip:"INH: B6 for nerves, no alcohol for the liver.", hint:"B vitamins protect the <b>nerves</b>." },
+    { cat:"pharm", q:"Gentamicin can damage which organs?", alt:["Aminoglycosides like gentamicin are toxic to:","A client on gentamicin is watched for:"], opts:["Kidneys and ears","Liver and skin","Heart and lungs","Pancreas and eyes"], a:0, why:"Aminoglycosides are <b>nephrotoxic</b> (kidneys) and <b>ototoxic</b> (hearing and balance). Watch creatinine, urine output, and ringing in the ears, and check peak and trough levels.", tip:"Gentamicin: ears and kidneys, peak and trough.", hint:"Ringing in the <b>ears</b> is one of the warning signs." },
+
+    // ---------- Cardiac ----------
+    { cat:"cardio", q:"Which lab is most specific for a heart attack?", alt:["Which blood test best confirms myocardial damage?","A client with chest pain needs which lab to confirm an MI?"], opts:["Troponin","CK total","Myoglobin","BNP"], a:0, why:"<b>Troponin</b> is the most specific marker for heart muscle damage. It rises within hours and stays up for days, so it's drawn serially. BNP is for heart failure.", tip:"Troponin = heart attack. BNP = heart failure.", hint:"It's the one ERs draw on every chest pain, starting with <b>T</b>." },
+    { cat:"cardio", q:"Which finding fits left-sided heart failure?", alt:["Left-sided HF backs fluid up into the:","A client with left-sided heart failure will most likely have:"], opts:["Crackles in the lungs and shortness of breath","Jugular vein distention","Swollen ankles","Enlarged liver"], a:0, why:"The left side pumps to the body. When it fails, blood backs up into the <b>lungs</b>: crackles, dyspnea, orthopnea, and sometimes pink frothy sputum.", tip:"Left = Lungs. Right = the Rest of the body (JVD, edema, liver).", hint:"<b>L</b>eft side, <b>L</b>ungs." },
+    { cat:"cardio", q:"Which finding fits right-sided heart failure?", alt:["Right-sided HF causes fluid to back up into the:","A client with right-sided heart failure will most likely have:"], opts:["Jugular vein distention and swollen legs","Pink frothy sputum","Crackles throughout the lungs","Orthopnea only"], a:0, why:"The right side pumps to the lungs. When it fails, blood backs up into the <b>body</b>: <b>JVD</b>, peripheral edema, weight gain, and an enlarged liver.", tip:"Right = the Rest of the body.", hint:"<b>R</b>ight side, <b>R</b>est of the body." },
+    { cat:"cardio", q:"A client with heart failure should call the provider for a weight gain of:", alt:["Which weight change should a heart failure client report?","HF teaching: report a gain of:"], opts:["2 to 3 lb in a day, or 5 lb in a week","1 lb in a month","10 lb in a year","Any weight loss"], a:0, why:"Fast weight gain is <b>fluid</b>, not fat. A gain of <b>2 to 3 lb in a day or about 5 lb in a week</b> means fluid is building up. Weigh every morning, same scale, same clothes, after peeing.", tip:"1 kg of weight is about 1 L of fluid.", hint:"Fat doesn't show up <b>overnight</b>. Fluid does." },
+    { cat:"cardio", q:"A client is unresponsive with no pulse, and the monitor shows ventricular fibrillation. What's the priority?", alt:["Pulseless VF is treated first with:","Which is the priority for a pulseless client in V-fib?"], opts:["Start CPR and defibrillate as soon as possible","Give a beta blocker","Get a 12-lead ECG","Synchronized cardioversion"], a:0, why:"Pulseless V-fib is cardiac arrest. Start <b>CPR</b> and <b>defibrillate</b> as fast as possible. Synchronized cardioversion is for unstable rhythms that still have a pulse.", tip:"No pulse + VF or pulseless VT = shock. A pulse + unstable = synchronized cardioversion.", hint:"No pulse means the heart's just <b>quivering</b>. It needs a reset." },
+    { cat:"cardio", q:"A client with peripheral arterial disease has leg pain. Which position helps?", alt:["For arterial insufficiency, the legs should be:","Which teaching helps a client with PAD?"], opts:["Legs dangling down, below heart level","Legs elevated above the heart","Legs crossed","Tight compression stockings"], a:0, why:"Arteries bring blood <b>down</b> to the legs, so gravity helps. Keep legs <b>dependent</b>. Arterial skin is pale, shiny, hairless, cool, with weak pulses, and pain with walking (claudication).", tip:"Arterial: let gravity help, dangle. Venous: elevate, compression.", hint:"Arteries carry blood <b>down</b> to the legs. Let gravity help." },
+    { cat:"cardio", q:"A client has a suspected DVT in the left calf. Which action should the nurse avoid?", alt:["With a suspected DVT, the nurse should NOT:","Which is unsafe for a client with a possible DVT?"], opts:["Massaging the leg","Elevating the leg","Measuring the calf","Reporting it to the provider"], a:0, why:"<b>Never massage</b> a leg with a suspected clot. It can break loose and travel to the lungs as a PE. Report it, elevate, and expect an ultrasound and anticoagulants.", tip:"DVT: no massage. Watch for sudden SOB (PE).", hint:"What happens if you <b>knock a clot loose</b>?" },
+    { cat:"cardio", q:"Beck's triad (low BP, distended neck veins, and muffled heart sounds) points to:", alt:["Hypotension, JVD, and muffled heart sounds suggest:","Which emergency shows Beck's triad?"], opts:["Cardiac tamponade","Heart failure","Hypertensive crisis","Pneumonia"], a:0, why:"Fluid around the heart squeezes it so it can't fill: <b>cardiac tamponade</b>. The fix is pericardiocentesis.", tip:"Beck's triad: low BP, JVD, muffled heart sounds.", hint:"The heart is getting <b>squeezed</b> from outside." },
+    { cat:"cardio", q:"A client with atrial fibrillation is started on an anticoagulant to prevent:", alt:["Why do clients with A-fib take blood thinners?","The biggest risk of untreated A-fib is:"], opts:["Stroke","Hypoglycemia","Kidney stones","Pneumonia"], a:0, why:"In A-fib, the atria quiver instead of squeezing, so blood pools and <b>clots</b> form. A clot can travel to the brain and cause a <b>stroke</b>.", tip:"A-fib: irregularly irregular, clot risk, stroke risk.", hint:"Blood that sits still tends to <b>clot</b>. Where's the worst place for a clot to go?" },
+    { cat:"cardio", q:"Which risk factors for coronary artery disease can be changed? Select all that apply.", alt:["Modifiable CAD risk factors include which? Select all that apply.","Which CAD risk factors can a client work on? Select all that apply."], opts:["Smoking","High blood pressure","High cholesterol","Not exercising","Age","Family history"], a:[0,1,2,3], why:"<b>Smoking, BP, cholesterol, and inactivity</b> can all change. Obesity and diabetes control also count. Age, sex, and family history can't change.", tip:"You can't change your birthday or your parents.", hint:"Which ones could you change with <b>habits</b>?" },
+    { cat:"cardio", q:"A client with a known abdominal aortic aneurysm suddenly has severe back pain and low BP. The nurse suspects:", alt:["Sudden severe back pain in a client with an AAA means:","Which is the emergency for a client with an AAA?"], opts:["Rupture","Kidney stone","Muscle strain","Constipation"], a:0, why:"Sudden <b>severe back or abdominal pain</b> with falling BP means the aneurysm is <b>rupturing</b>. Life-threatening, it needs emergency surgery. Never palpate an AAA deeply.", tip:"AAA: pulsating mass, bruit, don't press on it.", hint:"A weak spot in the biggest artery just <b>gave out</b>." },
+    { cat:"cardio", q:"On an ECG, tall peaked T waves suggest:", alt:["Peaked T waves are a sign of:","Which electrolyte problem causes peaked T waves?"], opts:["High potassium","Low potassium","Low calcium","High sodium"], a:0, why:"<b>Hyperkalemia</b> causes <b>tall peaked T waves</b>, widened QRS, and can cause dysrhythmias and arrest. Low potassium flattens T waves and causes U waves.", tip:"High K: peaked T. Low K: flat T and U waves.", hint:"Higher K, <b>taller</b> T." },
+
+    // ---------- Respiratory ----------
+    { cat:"resp", q:"For a client with COPD who retains CO2, the usual SpO2 goal is:", alt:["Target oxygen saturation for many COPD clients is:","A client with chronic CO2 retention should keep SpO2 around:"], opts:["88% to 92%","98% to 100%","80% to 85%","Any number above 75%"], a:0, why:"Many COPD clients retain CO2, so the goal is about <b>88% to 92%</b>, usually with low-flow oxygen. But never withhold oxygen from a client who's actually in distress.", tip:"COPD: 88 to 92 is the sweet spot.", hint:"Lower than normal, but still <b>high 80s</b>." },
+    { cat:"resp", q:"Why does the nurse teach a COPD client pursed-lip breathing?", alt:["Pursed-lip breathing helps by:","The purpose of pursed-lip breathing is to:"], opts:["Keep airways open longer so trapped air gets out","Make them breathe faster","Strengthen the diaphragm only","Stop coughing"], a:0, why:"Breathing out through <b>pursed lips</b> creates back pressure that keeps small airways open, so <b>trapped air and CO2</b> get out. It also slows breathing.", tip:"Smell the roses (in through the nose), blow out the candles (out through pursed lips).", hint:"Breathe out like you're <b>blowing out a candle</b>, slow and steady." },
+    { cat:"resp", q:"A client uses albuterol and a fluticasone inhaler. Which one first?", alt:["When using a bronchodilator and a steroid inhaler, which goes first?","Inhaler order for albuterol and an inhaled steroid:"], opts:["Albuterol first, then fluticasone","Fluticasone first, then albuterol","Use both at the same time","Order doesn't matter"], a:0, why:"<b>Bronchodilator first</b> opens the airways so the steroid gets in deeper. Rinse the mouth after the steroid to prevent thrush.", tip:"Open the door (albuterol), then send in the steroid. Rinse after.", hint:"You have to <b>open</b> the airways before medicine can reach them." },
+    { cat:"resp", q:"A client's chest tube comes out of the chest. What's the nurse's first action?", alt:["A chest tube is accidentally pulled out. The nurse should first:","If a chest tube dislodges from the client, the nurse:"], opts:["Cover the site with a sterile occlusive dressing taped on 3 sides","Reinsert the tube","Clamp the tube","Leave the site open to air"], a:0, why:"Cover the hole with a <b>sterile dressing taped on 3 sides</b>. Air can escape out the open side but can't get sucked in, which helps prevent a tension pneumothorax. Then call the provider.", tip:"Pulled out of the chest: dressing on 3 sides. Disconnected from the drain: put the tube end in sterile water.", hint:"You want to let air <b>out</b> but not <b>in</b>." },
+    { cat:"resp", q:"Continuous bubbling in the water seal chamber of a chest tube means:", alt:["What does constant bubbling in the water seal chamber suggest?","The nurse sees continuous bubbling in the water seal. This indicates:"], opts:["An air leak","Normal function","The lung is fully healed","The suction is off"], a:0, why:"<b>Continuous</b> bubbling in the water seal means an <b>air leak</b>, so check the connections from the client outward. Tidaling (water rising and falling with breaths) is normal. Gentle bubbling in the suction chamber is normal.", tip:"Water seal: tidaling is good, constant bubbling is a leak.", hint:"Bubbles mean <b>air</b> is getting in somewhere it shouldn't." },
+    { cat:"resp", q:"When suctioning a tracheostomy, the nurse should:", alt:["Which is correct trach suctioning technique?","Safe tracheostomy suctioning includes:"], opts:["Pre-oxygenate and suction for no more than 10 seconds","Apply suction while inserting the catheter","Suction for 30 seconds at a time","Use clean technique and skip oxygen"], a:0, why:"<b>Hyperoxygenate first</b>, insert without suction, apply suction only while pulling out, and limit each pass to <b>10 seconds</b>. Sterile technique in the hospital.", tip:"Oxygenate, in without suction, out with suction, 10 seconds max.", hint:"While you're suctioning, the client <b>can't breathe</b>." },
+    { cat:"resp", q:"When should a sputum culture be collected for suspected pneumonia?", alt:["A sputum specimen should be obtained:","For a client with suspected pneumonia, the culture is collected:"], opts:["Before the first dose of antibiotics","After 24 hours of antibiotics","Any time during treatment","Only if the fever is over 103"], a:0, why:"Collect cultures <b>before antibiotics</b> so the drug doesn't kill the bacteria first and give a false result. Early morning sputum is best, after rinsing the mouth with water.", tip:"Culture first, then antibiotics.", hint:"If you kill the bacteria first, what will the lab <b>grow</b>?" },
+    { cat:"resp", q:"A health care worker has a TB skin test. Which result counts as positive?", alt:["For a nurse with no other risk factors, a positive TST is:","A TB skin test is positive in a health care worker when the induration is:"], opts:["10 mm of induration or more","Any redness at all","5 mm of redness","2 mm of induration"], a:0, why:"Read it in <b>48 to 72 hours</b> and measure the hard raised area (induration), not redness. For health care workers it's positive at <b>10 mm or more</b>. It's 5 mm for immunocompromised people and 15 mm for people with no risk factors.", tip:"5 for immunocompromised, 10 for health care workers, 15 for everyone else.", hint:"Measure the <b>bump</b>, not the redness. Health care workers are in the middle tier." },
+    { cat:"resp", q:"ABG: pH 7.30, PaCO2 55, HCO3 24. This is:", alt:["Interpret: pH 7.30, PaCO2 55, HCO3 24.","pH 7.30, PaCO2 55 mmHg, HCO3 24 mEq/L shows:"], opts:["Respiratory acidosis, uncompensated","Metabolic acidosis","Respiratory alkalosis","Metabolic alkalosis"], a:0, why:"pH is <b>low</b> (acidosis), CO2 is <b>high</b> and going the opposite direction from pH, so it's <b>respiratory</b>. HCO3 is normal, so the kidneys haven't compensated yet.", tip:"ROME: Respiratory Opposite, Metabolic Equal.", hint:"pH and CO2 are moving in <b>opposite</b> directions." },
+    { cat:"resp", q:"A client suddenly can't breathe and the nurse suspects a pulmonary embolism. First action?", alt:["First action for suspected PE:","For sudden dyspnea from a possible PE, the nurse should first:"], opts:["Raise the head of the bed and give oxygen","Have the client walk","Lay the client flat","Give a laxative"], a:0, why:"<b>Sit them up and give oxygen</b> first, then call the rapid response or provider. Anticoagulation and imaging come next.", tip:"Breathing trouble: position up, O2 on, call for help.", hint:"What helps anyone breathe <b>easier</b> right away?" },
+    { cat:"resp", q:"Which shows correct incentive spirometer use?", alt:["Correct incentive spirometer technique is to:","A post-op client uses the incentive spirometer correctly by:"], opts:["Breathe in slowly and deeply, then hold for a few seconds","Blow out as hard as possible","Breathe fast and shallow","Use it once a day"], a:0, why:"<b>Inhale slowly and deeply</b>, hold 3 to 5 seconds, then breathe out. About 10 times an hour while awake. It opens the alveoli and prevents atelectasis and pneumonia.", tip:"Slow and deep in, hold, 10 times an hour.", hint:"It's an <b>in</b>-centive spirometer. You breathe <b>in</b>." },
+    { cat:"resp", q:"Which are early signs of hypoxia? Select all that apply.", alt:["Early hypoxia shows up as which? Select all that apply.","Which findings are early signs of low oxygen? Select all that apply."], opts:["Restlessness","Tachycardia","Tachypnea","Cyanosis","Bradycardia"], a:[0,1,2], why:"Early: <b>restlessness, anxiety, tachycardia, tachypnea</b>. Late: <b>cyanosis, bradycardia</b>, confusion getting worse. Don't wait for blue.", tip:"Early hypoxia = restless and fast. Late = blue and slow.", hint:"The body <b>speeds up</b> first to compensate." },
+    { cat:"resp", q:"Which position helps a client in respiratory distress breathe best?", alt:["A client with severe dyspnea should be placed in:","Best position for breathing trouble:"], opts:["High Fowler's or leaning forward","Flat on the back","Trendelenburg","Prone with legs up"], a:0, why:"<b>High Fowler's</b> or the <b>tripod</b> position lets the diaphragm drop and the chest expand.", tip:"Can't breathe? Sit them up.", hint:"Ever see a tired runner <b>leaning on their knees</b>?" },
+
+    // ---------- Neuro ----------
+    { cat:"neuro", q:"What's the earliest sign of rising intracranial pressure?", alt:["The first sign of increased ICP is usually:","Which is the most sensitive early sign of increasing ICP?"], opts:["A change in level of consciousness","Fixed, dilated pupils","Cushing's triad","Decorticate posturing"], a:0, why:"A change in <b>LOC</b>, like restlessness, confusion, or being harder to wake, comes first. Pupil changes, posturing, and Cushing's triad are late signs.", tip:"Earliest ICP sign: LOC change. Late: Cushing's triad.", hint:"The <b>brain</b> shows it first in how alert the person is." },
+    { cat:"neuro", q:"Cushing's triad, a late sign of increased ICP, is:", alt:["Which three findings make up Cushing's triad?","A late sign of brain herniation is:"], opts:["High BP with widened pulse pressure, low heart rate, irregular breathing","Low BP, high heart rate, fast breathing","Fever, rash, and stiff neck","Low BP, JVD, muffled heart sounds"], a:0, why:"<b>Hypertension with a widening pulse pressure, bradycardia, and irregular respirations</b>. It means the brainstem is being compressed. Emergency.", tip:"Cushing's: BP up, HR down, breathing irregular.", hint:"BP goes <b>up</b>, heart rate goes <b>down</b>." },
+    { cat:"neuro", q:"For an ischemic stroke, alteplase (tPA) is usually given within how long of symptom onset?", alt:["The window for IV tPA in ischemic stroke is generally:","Clot-busting drugs for stroke must be started within:"], opts:["3 to 4.5 hours","12 hours","24 hours","Any time in the first week"], a:0, why:"IV alteplase is generally given within <b>3 to 4.5 hours</b> of when the client was last known well. A CT is done first to rule out bleeding. That's why the time of onset matters so much.", tip:"Time is brain. Get the last known well time.", hint:"It's a <b>few hours</b>, not a whole day." },
+    { cat:"neuro", q:"A client had a left-hemisphere stroke. The nurse expects:", alt:["A stroke in the left side of the brain usually causes:","Left brain stroke findings include:"], opts:["Right-sided weakness and trouble with speech","Left-sided weakness and neglect","Impulsive behavior and poor judgment only","No change in speech"], a:0, why:"The brain controls the <b>opposite</b> side of the body, and language is usually on the left. So left stroke = <b>right-sided weakness and aphasia</b>, plus slow, cautious behavior.", tip:"Left brain: right weakness, aphasia. Right brain: left neglect, impulsive.", hint:"The brain controls the <b>opposite</b> side." },
+    { cat:"neuro", q:"During a tonic-clonic seizure, the nurse should:", alt:["Which action is correct during a seizure?","Seizure care includes:"], opts:["Turn the client on their side and protect the head","Put a tongue blade in the mouth","Hold the arms and legs still","Give oral fluids"], a:0, why:"<b>Side-lying</b> keeps the airway clear. Protect the head, loosen clothing, time it, and stay. Never put anything in the mouth or restrain them.", tip:"Side, safe, time it. Nothing in the mouth.", hint:"Spit and vomit should <b>drain out</b>, not go down the airway." },
+    { cat:"neuro", q:"A client with a T4 spinal cord injury has a pounding headache and BP of 210/110. First action?", alt:["Autonomic dysreflexia: the nurse should first:","A client with a high SCI suddenly has severe hypertension and a headache. The nurse first:"], opts:["Sit the client upright","Lay the client flat","Give a sedative","Recheck BP in an hour"], a:0, why:"That's <b>autonomic dysreflexia</b>, a reflex BP spike in injuries at <b>T6 or above</b>. <b>Sit them up</b> to drop BP, then find the trigger, most often a full bladder or kinked catheter, then the bowel.", tip:"Dysreflexia: sit up, check bladder, check bowel, check skin.", hint:"Sitting up uses <b>gravity</b> to pull blood away from the head." },
+    { cat:"neuro", q:"A client with Guillain-Barré syndrome has weakness moving up the legs. The priority is to monitor:", alt:["The biggest danger in Guillain-Barré syndrome is:","For a client with GBS, the nurse closely watches:"], opts:["Breathing and respiratory function","Blood glucose","Bowel sounds","Skin color"], a:0, why:"GBS paralysis <b>ascends</b>. When it reaches the diaphragm, breathing fails. Watch vital capacity, respiratory rate, and the ability to cough and swallow.", tip:"GBS: goes up from the feet. Watch the breathing.", hint:"The weakness <b>climbs</b>. What muscle is above the belly?" },
+    { cat:"neuro", q:"A client has a Glasgow Coma Scale score of 7. The nurse anticipates:", alt:["A GCS of 8 or less usually means:","What does a GCS of 7 mean for the airway?"], opts:["Intubation to protect the airway","Discharge home","Ambulating the client","Regular diet"], a:0, why:"GCS ranges <b>3 to 15</b>. A score of <b>8 or less</b> usually means the client can't protect their airway, so expect intubation.", tip:"GCS 8, intubate.", hint:"The lower the score, the less the client can <b>protect</b> their own airway." },
+    { cat:"neuro", q:"Which precautions are needed for a client with suspected bacterial meningitis?", alt:["Bacterial meningitis requires which isolation?","For a client admitted with possible meningococcal meningitis, the nurse uses:"], opts:["Droplet precautions","Airborne precautions","Contact only","None"], a:0, why:"Meningococcal meningitis spreads by <b>droplets</b>. Keep the client in droplet precautions until they've had 24 hours of antibiotics. Signs: stiff neck, fever, headache, photophobia.", tip:"Meningitis: stiff neck, Kernig's, Brudzinski's, droplet.", hint:"It spreads by <b>coughing</b> and close contact." },
+    { cat:"neuro", q:"After a head injury, clear fluid drains from the client's nose. The nurse should:", alt:["Clear nasal drainage after head trauma may be:","Which check helps identify CSF leaking from the nose?"], opts:["Check it for glucose or a halo on gauze","Have the client blow their nose","Pack the nostril","Suction it out"], a:0, why:"Clear drainage after head trauma could be <b>CSF</b> (skull fracture). CSF tests positive for <b>glucose</b> and makes a <b>halo</b> ring on gauze. Don't let them blow their nose or suction it.", tip:"CSF leak: glucose positive, halo sign, nothing up the nose.", hint:"Spinal fluid has <b>sugar</b> in it. Snot doesn't." },
+    { cat:"neuro", q:"Which findings fit Parkinson's disease?", alt:["Parkinson's disease is characterized by:","A client with Parkinson's will most likely have:"], opts:["Tremor at rest, rigidity, slow movement, shuffling walk","Ascending paralysis","Muscle weakness that gets worse through the day","High fever and stiff neck"], a:0, why:"Parkinson's is low dopamine: <b>resting tremor</b> (pill-rolling), <b>rigidity</b>, <b>bradykinesia</b>, and a shuffling gait. Fall risk is big. Levodopa-carbidopa is the main drug.", tip:"Parkinson's TRAP: Tremor, Rigidity, Akinesia, Postural instability.", hint:"Think of the <b>shaking hands</b> that calm down when the person reaches for something." },
+    { cat:"neuro", q:"A client with myasthenia gravis takes pyridostigmine. When should it be given?", alt:["Pyridostigmine is best timed:","For a client with MG, the nurse gives pyridostigmine:"], opts:["30 to 60 minutes before meals","Right after meals","At bedtime only","Only when weak"], a:0, why:"MG weakness gets worse with use. Giving pyridostigmine <b>30 to 60 minutes before meals</b> helps the client chew and swallow safely. It needs to be on time every time.", tip:"MG: weak with use, better with rest. Meds before meals, on time.", hint:"Give it so it kicks in by the time they need to <b>chew</b>." },
+
+    // ---------- Endocrine ----------
+    { cat:"endo", q:"A client with diabetes is shaky, sweaty, and confused. Glucose is 52. Awake and can swallow. First action?", alt:["Hypoglycemia in an alert client is treated first with:","Glucose 52, client alert and able to swallow. The nurse gives:"], opts:["15 grams of fast-acting carbs, then recheck in 15 minutes","A sandwich","Regular insulin","IV dextrose only"], a:0, why:"The <b>rule of 15</b>: 15 g of fast carbs like 4 oz of juice, recheck in 15 minutes, repeat if still low, then a snack with protein. If they can't swallow, IV dextrose or glucagon.", tip:"Rule of 15. Cold and clammy, need some candy.", hint:"There's a famous rule with the same number <b>twice</b>." },
+    { cat:"endo", q:"During treatment for DKA with IV insulin, the nurse watches closely for:", alt:["Which lab drops as DKA is treated with insulin?","IV insulin in DKA can cause:"], opts:["Low potassium","High potassium","High calcium","Low sodium only"], a:0, why:"Insulin pushes <b>potassium into cells</b>, so serum K can crash fast. Check it often and replace as ordered. Fluids come first, then insulin.", tip:"DKA: fluids, insulin, watch the K.", hint:"Insulin moves sugar into cells, and it takes an electrolyte that starts with <b>K</b> with it." },
+    { cat:"endo", q:"Kussmaul respirations and fruity breath in a client with type 1 diabetes suggest:", alt:["Deep, rapid breathing with fruity breath points to:","Which condition causes Kussmaul breathing in a diabetic?"], opts:["Diabetic ketoacidosis","Hypoglycemia","HHS","Hypothyroidism"], a:0, why:"In <b>DKA</b>, ketones build up and the blood turns acidic. The body breathes <b>deep and fast</b> to blow off CO2, and ketones make the breath smell <b>fruity</b>.", tip:"DKA: type 1, ketones, acidosis. HHS: type 2, super high glucose, no ketones.", hint:"Ketones smell like <b>nail polish remover</b> or fruit." },
+    { cat:"endo", q:"A client with type 1 diabetes has the flu and isn't eating much. The nurse teaches:", alt:["Sick day rules for diabetes include:","When a diabetic client is sick, they should:"], opts:["Keep taking insulin and check glucose every 3 to 4 hours","Stop all insulin","Only check glucose once a day","Avoid fluids"], a:0, why:"Illness <b>raises</b> blood sugar. Keep taking insulin, check glucose every 3 to 4 hours, check ketones if high, drink fluids, and call the provider for vomiting or high ketones.", tip:"Sick days: never skip insulin.", hint:"Stress and illness push blood sugar <b>up</b>, not down." },
+    { cat:"endo", q:"Which finding fits hypothyroidism?", alt:["A client with low thyroid hormone will likely have:","Hypothyroidism causes:"], opts:["Fatigue, weight gain, and feeling cold","Weight loss and heat intolerance","Bulging eyes","Fast heart rate and tremor"], a:0, why:"<b>Hypo</b> slows everything: fatigue, <b>weight gain</b>, <b>cold intolerance</b>, constipation, dry skin, slow heart rate. Hyper speeds everything up.", tip:"Hypo = slow and cold. Hyper = fast and hot.", hint:"<b>Hypo</b> means everything <b>slows down</b>." },
+    { cat:"endo", q:"After a thyroidectomy, the client reports tingling around the mouth and fingers. The nurse suspects:", alt:["Numbness around the lips after thyroid surgery means:","Tingling of the lips and fingers post-thyroidectomy suggests:"], opts:["Low calcium from parathyroid injury","High potassium","Low sodium","Thyroid storm"], a:0, why:"The <b>parathyroids</b> sit on the thyroid and can get bumped, dropping <b>calcium</b>. Watch for tingling, Chvostek's and Trousseau's signs, and laryngospasm. Keep IV <b>calcium gluconate</b> nearby.", tip:"Post-thyroidectomy: airway, bleeding, calcium.", hint:"Tiny glands that control <b>calcium</b> live right on the thyroid." },
+    { cat:"endo", q:"Which lab finding fits Cushing's syndrome?", alt:["A client with too much cortisol will most likely have:","Cushing's syndrome causes which lab change?"], opts:["High blood glucose","Low blood glucose","High potassium","Low sodium"], a:0, why:"Too much cortisol raises <b>glucose</b> and sodium, lowers potassium, and causes moon face, buffalo hump, thin skin, and infection risk. Addison's is the opposite.", tip:"Cushing's: too much. Addison's: not enough.", hint:"Cortisol is a stress hormone that raises <b>sugar</b>." },
+    { cat:"endo", q:"A client in Addisonian crisis is expected to receive:", alt:["Treatment for adrenal crisis includes:","Addisonian crisis is treated with:"], opts:["IV hydrocortisone and IV fluids","Insulin","Fluid restriction","Levothyroxine"], a:0, why:"Addison's crisis is severe <b>cortisol and aldosterone</b> deficiency: low BP, shock, low sodium, high potassium. Give <b>IV hydrocortisone</b> and fluids fast.", tip:"Addison's: low BP, low Na, high K, bronze skin.", hint:"The body is missing its <b>steroids</b>. Replace them." },
+    { cat:"endo", q:"A client with SIADH will most likely have:", alt:["SIADH causes:","Which lab result fits SIADH?"], opts:["Low sodium and concentrated urine","High sodium and huge amounts of dilute urine","High glucose","Low potassium only"], a:0, why:"Too much ADH means the body <b>holds water</b>, diluting the blood (<b>hyponatremia</b>) and making very concentrated urine. Treat with <b>fluid restriction</b>. DI is the opposite.", tip:"SIADH: soaked (holds water). DI: dry (pees it all out).", hint:"Anti-<b>diuretic</b> hormone stops you from peeing out water." },
+    { cat:"endo", q:"A client with diabetes insipidus will most likely have:", alt:["Diabetes insipidus causes:","Which finding fits DI?"], opts:["Large amounts of very dilute urine and thirst","Fluid retention and low sodium","High blood glucose","Dark, concentrated urine"], a:0, why:"Not enough ADH, so the kidneys can't hold water: <b>huge amounts of dilute urine</b>, thirst, and high sodium. Treated with <b>desmopressin</b>. Watch daily weights and I&O.", tip:"DI: dry, dilute, desmopressin.", hint:"No ADH means water goes straight <b>through</b>." },
+    { cat:"endo", q:"Hemoglobin A1c reflects average blood glucose over about:", alt:["An A1c shows glucose control over the past:","How far back does an A1c reflect?"], opts:["3 months","1 day","1 week","1 year"], a:0, why:"Glucose sticks to red blood cells, which live about <b>3 months</b>. A goal under <b>7%</b> is common for many adults with diabetes. Normal is under 5.7%.", tip:"A1c = 3-month report card. Goal under 7 for most diabetics.", hint:"How long does a <b>red blood cell</b> live?" },
+    { cat:"endo", q:"Which signs fit hypoglycemia? Select all that apply.", alt:["A client with low blood sugar may show which? Select all that apply.","Which findings suggest hypoglycemia? Select all that apply."], opts:["Shakiness","Sweating","Fast heart rate","Confusion","Fruity breath","Peeing a lot"], a:[0,1,2,3], why:"Low sugar triggers adrenaline: <b>shaky, sweaty, tachycardic</b>, and the brain gets <b>confused</b>. Fruity breath and peeing a lot go with high sugar.", tip:"Hot and dry, sugar high. Cold and clammy, need some candy.", hint:"Think <b>cold and clammy</b>." },
+    { cat:"endo", q:"An in-use insulin vial can be kept at room temperature for about:", alt:["Opened insulin vials are generally good at room temp for:","How long is an opened vial of insulin good for?"], opts:["28 days","7 days","1 year","Indefinitely"], a:0, why:"Most opened insulin vials are good at room temperature for about <b>28 days</b>. Unopened vials go in the fridge. Never freeze it. Some pens have different limits, so check the label.", tip:"Opened: room temp, about 28 days. Unopened: fridge.", hint:"About <b>4 weeks</b>." },
+
+    // ---------- Fluids, Lytes & Renal ----------
+    { cat:"renal", q:"Which finding fits hypokalemia?", alt:["A client with low potassium will most likely have:","Hypokalemia causes:"], opts:["Muscle weakness, leg cramps, and U waves on ECG","Peaked T waves","Tingling around the mouth","Hyperactive reflexes and seizures"], a:0, why:"Low K makes muscles <b>weak</b> and <b>crampy</b>, slows the gut, and shows <b>flat T waves and U waves</b>. Normal K is about <b>3.5 to 5.0</b>.", tip:"Low K: weak, cramps, U waves. High K: peaked T, arrest risk.", hint:"Potassium keeps muscles <b>firing</b>. Too little and they get weak." },
+    { cat:"renal", q:"Positive Chvostek's and Trousseau's signs point to:", alt:["Facial twitching when the cheek is tapped suggests:","A hand spasm when a BP cuff is inflated indicates:"], opts:["Low calcium","High calcium","Low sodium","High potassium"], a:0, why:"<b>Hypocalcemia</b> makes nerves twitchy. Chvostek's: tap the cheek, the face twitches. Trousseau's: inflate a BP cuff, the hand spasms. Watch for laryngospasm and seizures.", tip:"Low calcium = twitchy. High calcium = sluggish.", hint:"When this mineral is low, muscles get <b>twitchy</b>." },
+    { cat:"renal", q:"Which IV fluid is isotonic?", alt:["An isotonic IV solution is:","Which fluid has about the same concentration as blood?"], opts:["0.9% sodium chloride","0.45% sodium chloride","3% sodium chloride","D10W"], a:0, why:"<b>0.9% NS</b> and <b>lactated Ringer's</b> are isotonic and stay in the vascular space, good for volume loss. 0.45% NS is hypotonic. 3% NS is hypertonic.", tip:"Iso stays put, hypo goes into cells, hyper pulls out of cells.", hint:"It's called <b>normal</b> saline for a reason." },
+    { cat:"renal", q:"A client with increased intracranial pressure should not get which IV fluid?", alt:["Which fluid could make cerebral edema worse?","For a client with a head injury, the nurse questions an order for:"], opts:["0.45% sodium chloride","0.9% sodium chloride","3% sodium chloride","Lactated Ringer's"], a:0, why:"<b>Hypotonic</b> fluid like 0.45% NS shifts water <b>into cells</b>, including brain cells, which worsens swelling. Hypertonic saline is sometimes used to pull water out of the brain.", tip:"Brain swelling: no hypotonic fluids.", hint:"Which fluid makes cells <b>swell</b>?" },
+    { cat:"renal", q:"Which finding suggests fluid volume deficit?", alt:["A dehydrated client will most likely have:","Which finding points to dehydration?"], opts:["Fast heart rate and high urine specific gravity","Bounding pulse and crackles","Weight gain and edema","Low urine specific gravity"], a:0, why:"Dehydration: <b>tachycardia</b>, low BP, dry mouth, low urine output, and <b>concentrated urine</b> with a specific gravity over about 1.030. Fluid overload is the opposite: bounding pulse, crackles, edema.", tip:"Dry: fast and weak pulse, dark urine. Overloaded: bounding pulse, crackles.", hint:"When you're dry, your <b>pee</b> gets darker and heavier." },
+    { cat:"renal", q:"Which finding means a hemodialysis AV fistula is working?", alt:["How does the nurse check an AV fistula?","A healthy AV fistula has:"], opts:["A thrill you can feel and a bruit you can hear","No pulse at all","A cool, pale arm","Redness and drainage"], a:0, why:"A working fistula has a <b>thrill</b> (buzzing you feel) and a <b>bruit</b> (whooshing you hear). <b>No BP, IVs, or blood draws</b> in that arm.", tip:"Feel the thrill, hear the bruit. Protect the arm.", hint:"It should feel like it's <b>buzzing</b>." },
+    { cat:"renal", q:"A client on peritoneal dialysis has cloudy drainage. The nurse suspects:", alt:["Cloudy peritoneal dialysis effluent is a sign of:","What does cloudy PD fluid mean?"], opts:["Peritonitis","Normal drainage","Dehydration","Low blood sugar"], a:0, why:"PD drainage should be <b>clear and pale yellow</b>. <b>Cloudy</b> fluid means infection, <b>peritonitis</b>. Send a sample for culture and report it.", tip:"PD fluid: clear is good, cloudy is infection.", hint:"Cloudy fluid often means <b>infection</b>." },
+    { cat:"renal", q:"A client with chronic kidney disease should limit which food?", alt:["Which food is high in potassium and should be limited in CKD?","CKD diet teaching: avoid large amounts of:"], opts:["Bananas","White rice","Apples","Cabbage"], a:0, why:"Failing kidneys can't clear <b>potassium</b>. High-K foods include <b>bananas</b>, oranges, potatoes, tomatoes, and avocados. CKD diets usually limit potassium, phosphorus, sodium, and fluid.", tip:"High K: bananas, oranges, potatoes, tomatoes, avocado.", hint:"Which one is famous for <b>potassium</b>?" },
+    { cat:"renal", q:"The minimum acceptable urine output for an adult is about:", alt:["Report urine output below about:","Which hourly urine output should be reported?"], opts:["30 mL per hour","5 mL per hour","100 mL per hour","300 mL per hour"], a:0, why:"Less than about <b>30 mL an hour</b> (or 0.5 mL/kg/hr) means the kidneys aren't getting enough blood flow, or they're failing. Report it.", tip:"Under 30 an hour, tell somebody.", hint:"It's the same number as the bottom line for <b>mag sulfate</b> and post-op checks." },
+    { cat:"renal", q:"ABG: pH 7.28, PaCO2 38, HCO3 17. This is:", alt:["Interpret: pH 7.28, PaCO2 38, HCO3 17.","pH 7.28, PaCO2 38 mmHg, HCO3 17 mEq/L shows:"], opts:["Metabolic acidosis, uncompensated","Respiratory acidosis","Metabolic alkalosis","Respiratory alkalosis"], a:0, why:"pH is <b>low</b> (acidosis). HCO3 is <b>low</b>, going the same direction as pH, so it's <b>metabolic</b>. CO2 is normal, so no compensation yet. Causes include DKA, kidney failure, and diarrhea.", tip:"ROME: Respiratory Opposite, Metabolic Equal.", hint:"pH and bicarb are going the <b>same</b> direction." },
+    { cat:"renal", q:"A client with kidney stones should be taught to:", alt:["Which teaching helps prevent kidney stones?","Kidney stone teaching includes:"], opts:["Drink lots of fluids and strain the urine","Limit fluids","Stay in bed","Avoid all protein"], a:0, why:"<b>Lots of fluid</b>, like 2 to 3 L a day unless restricted, flushes stones out. <b>Strain the urine</b> so the stone can be analyzed. Pain management is a big priority.", tip:"Stones: flush them out, catch them, find out what they are.", hint:"How do you get a stone to <b>pass</b>?" },
+    { cat:"renal", q:"A client has continuous bladder irrigation after a TURP. Which drainage color is the goal?", alt:["After a TURP with CBI, the drainage should be:","The nurse adjusts the CBI rate to keep the urine:"], opts:["Light pink","Bright red with clots","Dark brown","Completely clear from the start"], a:0, why:"Adjust the irrigation to keep drainage <b>light pink</b>. Bright red with clots means bleeding or a blockage. Speed it up and report if it doesn't clear. Bladder spasms are common.", tip:"CBI: aim for pink lemonade.", hint:"Think <b>pink lemonade</b>." },
+    { cat:"renal", q:"A client's sodium is 118. The nurse knows the sodium should be corrected:", alt:["Severe hyponatremia must be corrected:","Why is low sodium corrected slowly?"], opts:["Slowly, to avoid brain damage","As fast as possible","Only with oral salt tablets","It doesn't need correction"], a:0, why:"Normal sodium is <b>135 to 145</b>. Fixing severe hyponatremia <b>too fast</b> can cause osmotic demyelination, a permanent brain injury. Watch for confusion and seizures and use seizure precautions.", tip:"Low sodium: brain symptoms. Correct slowly.", hint:"The <b>brain</b> can't handle big shifts in water too quickly." },
+
+    // ---------- GI & Nutrition ----------
+    { cat:"gi", q:"Which finding suggests an upper GI bleed?", alt:["Coffee-ground vomit means:","An upper GI bleed often shows up as:"], opts:["Coffee-ground vomit and black tarry stools","Bright red blood only on the toilet paper","Clay-colored stools","Green vomit"], a:0, why:"Blood that's been in the stomach turns dark: <b>coffee-ground emesis</b> and <b>melena</b> (black tarry stool). Bright red rectal blood usually means a lower GI bleed.", tip:"Upper GI bleed: coffee grounds and black tar.", hint:"Stomach acid turns blood <b>dark</b>." },
+    { cat:"gi", q:"A client with cirrhosis is on lactulose. The nurse knows it's working when:", alt:["Lactulose is given in liver disease to:","What's the goal of lactulose for hepatic encephalopathy?"], opts:["The client has 2 to 3 soft stools a day and is less confused","The client is constipated","The client's urine is darker","The client sleeps more"], a:0, why:"Lactulose pulls <b>ammonia</b> out through the stool. Goal is <b>2 to 3 soft stools a day</b> and better mental status. Asterixis (hand flapping) is a sign of high ammonia.", tip:"Lactulose: poop out the ammonia, clear the confusion.", hint:"It works by making the client <b>go</b>." },
+    { cat:"gi", q:"Before a paracentesis, the nurse has the client:", alt:["Which prep is needed before a paracentesis?","Before draining abdominal fluid, the client should:"], opts:["Empty their bladder","Drink a liter of water","Lie flat on the stomach","Eat a big meal"], a:0, why:"<b>Empty the bladder</b> so the needle doesn't puncture it. Sit them upright. Afterward, watch BP for drops from the fluid shift.", tip:"Paracentesis: pee first, sit up, watch BP after.", hint:"The needle goes into the lower belly. What else lives <b>down there</b>?" },
+    { cat:"gi", q:"Which method is most accurate for confirming NG tube placement?", alt:["The gold standard for verifying feeding tube placement is:","Before the first tube feeding, placement is best confirmed by:"], opts:["X-ray","Listening for a whoosh of air","Checking for bubbles in water","Asking the client to talk"], a:0, why:"<b>X-ray</b> is the gold standard for confirming placement. Gastric aspirate pH of about 5 or less supports placement afterward. The air whoosh test isn't reliable.", tip:"X-ray first, then pH checks.", hint:"The only way to actually <b>see</b> where it is." },
+    { cat:"gi", q:"During continuous tube feedings, the head of the bed should be:", alt:["To prevent aspiration with tube feedings, keep the HOB:","Correct positioning during enteral feeding is:"], opts:["At least 30 degrees","Flat","Lower than the feet","At 10 degrees"], a:0, why:"Keep the head of the bed at <b>30 degrees or higher</b> during feedings and for a while after to prevent aspiration. Check residuals per policy.", tip:"Tube feeds: head up at least 30.", hint:"Food should go <b>down</b>, not back up into the lungs." },
+    { cat:"gi", q:"A client with appendicitis suddenly says the pain is gone. The nurse suspects:", alt:["Sudden relief of appendicitis pain may mean:","Why is sudden pain relief in appendicitis worrying?"], opts:["The appendix has ruptured","The client is cured","The pain meds worked","The client is constipated"], a:0, why:"Sudden relief often means the appendix <b>ruptured</b> and pressure was released, which leads to peritonitis: a rigid belly and fever. Report it now. Never put heat on suspected appendicitis.", tip:"Appendicitis: RLQ pain at McBurney's point, no heat, sudden relief = rupture.", hint:"The pressure suddenly went away. <b>Where</b> did it go?" },
+    { cat:"gi", q:"Which lab is most specific for acute pancreatitis?", alt:["Acute pancreatitis is confirmed by elevated:","Which lab rises with pancreatitis?"], opts:["Lipase","Troponin","Creatinine","Bilirubin only"], a:0, why:"<b>Lipase</b> (and amylase) go up. Classic pain is severe epigastric pain radiating to the back. Treatment is <b>NPO</b>, fluids, and pain control. Heavy alcohol use and gallstones are top causes.", tip:"Pancreatitis: lipase up, pain to the back, NPO.", hint:"The pancreas makes the enzyme that digests <b>fat</b>." },
+    { cat:"gi", q:"A client with celiac disease can safely eat:", alt:["Which food is gluten-free?","For celiac disease, which grain is safe?"], opts:["Rice","Wheat bread","Barley soup","Rye crackers"], a:0, why:"Celiac means no <b>gluten</b>: no barley, rye, oats (unless certified), or wheat. <b>Rice</b>, corn, and potatoes are safe.", tip:"BROW: Barley, Rye, Oats, Wheat. Avoid them.", hint:"Which one is a gluten-free staple in a lot of <b>Asian</b> dishes?" },
+    { cat:"gi", q:"Which stoma finding should the nurse report?", alt:["A healthy colostomy stoma is:","Which stoma color is a problem?"], opts:["Dark purple or black","Beefy red","Moist","Pink"], a:0, why:"A healthy stoma is <b>beefy red or pink and moist</b>. <b>Dusky, purple, or black</b> means poor blood flow and tissue death. Report it right away.", tip:"Stoma: red and wet is good. Dark and dry is bad.", hint:"Healthy tissue with good blood flow looks <b>red</b>." },
+    { cat:"gi", q:"A client had a gastrectomy. Which teaching helps prevent dumping syndrome?", alt:["Dumping syndrome is prevented by:","After a gastrectomy, the client should:"], opts:["Avoid drinking fluids with meals","Eat three large meals","Eat high-sugar foods","Walk right after eating"], a:0, why:"Food rushes into the small intestine too fast. Eat <b>small, frequent meals</b>, <b>no fluids with meals</b>, low sugar, higher protein and fat, and <b>lie down</b> after eating.", tip:"Dumping: small, dry, low sugar, lie down after.", hint:"Liquids make food <b>dump</b> through faster." },
+    { cat:"gi", q:"Which teaching is right for a client with GERD?", alt:["GERD teaching includes:","Which helps reduce acid reflux?"], opts:["Don't eat for 2 to 3 hours before bed","Lie down after meals","Drink coffee with every meal","Eat one huge meal a day"], a:0, why:"No food for <b>2 to 3 hours before lying down</b>, raise the head of the bed, eat smaller meals, and limit caffeine, alcohol, fatty foods, and smoking.", tip:"GERD: gravity is your friend.", hint:"Acid goes <b>up</b> easier when you lie flat on a full stomach." },
+    { cat:"gi", q:"Hepatitis A is mainly spread through:", alt:["Which route spreads hepatitis A?","Hep A is transmitted by:"], opts:["Contaminated food and water (fecal-oral)","Blood","Sexual contact only","Airborne droplets"], a:0, why:"Hep A (and E) spread <b>fecal-oral</b>, through contaminated food and water. Hep B, C, and D spread through <b>blood and body fluids</b>. Hand washing prevents A.", tip:"A and E: vowels, bowels. B, C, D: blood.", hint:"Vowels, <b>bowels</b>." },
+    { cat:"gi", q:"Which foods are high in sodium? Select all that apply.", alt:["A client on a low-sodium diet should avoid which? Select all that apply.","Which foods should be limited on a sodium restriction? Select all that apply."], opts:["Canned soup","Deli meat","Pickles","Soy sauce","Fresh apple","Plain oatmeal"], a:[0,1,2,3], why:"<b>Canned, processed, cured, and pickled</b> foods and soy sauce are packed with sodium. Fresh fruit and plain oatmeal are low-sodium.", tip:"If it's canned, cured, pickled, or processed, it's probably salty.", hint:"Which ones come in a <b>can, jar, or package</b>?" },
+
+    // ---------- Maternity ----------
+    { cat:"ob", q:"The normal fetal heart rate range is:", alt:["A normal baseline FHR is:","Which fetal heart rate is normal?"], opts:["110 to 160 bpm","60 to 100 bpm","160 to 200 bpm","80 to 110 bpm"], a:0, why:"Normal fetal baseline is <b>110 to 160</b>. Below 110 is bradycardia, above 160 is tachycardia. Good variability is reassuring.", tip:"FHR: 110 to 160.", hint:"Babies' hearts run way <b>faster</b> than adults'." },
+    { cat:"ob", q:"The monitor shows late decelerations. What's the nurse's first action?", alt:["Late decels are seen. The nurse first:","First action for late decelerations:"], opts:["Turn the client onto her left side","Increase the oxytocin","Have her push","Keep watching"], a:0, why:"Late decels mean <b>uteroplacental insufficiency</b>, the placenta isn't getting enough blood. Turn her to the <b>side</b>, stop oxytocin, give O2 and IV fluids, and notify the provider.", tip:"VEAL CHOP: Late decels = Placental insufficiency.", hint:"Turning off the back takes the uterus off the big blood vessels." },
+    { cat:"ob", q:"Variable decelerations are usually caused by:", alt:["What causes variable decels?","Variable decelerations point to:"], opts:["Umbilical cord compression","Head compression","Placental insufficiency","A healthy, active baby"], a:0, why:"Variable decels come from <b>cord compression</b>. The first move is to <b>change her position</b>.", tip:"VEAL CHOP: Variable = Cord compression.", hint:"V lines up with C in <b>VEAL CHOP</b>." },
+    { cat:"ob", q:"The nurse sees the umbilical cord coming out of the vagina. What's the first action?", alt:["Prolapsed cord: the nurse first:","For a prolapsed umbilical cord, the nurse should:"], opts:["Push the presenting part up off the cord and position her knees-to-chest","Push the cord back in","Have her push hard","Pull gently on the cord"], a:0, why:"Use a gloved hand to lift the <b>presenting part off the cord</b>, and put her in <b>knee-chest or Trendelenburg</b>. Call for help, keep the cord moist, and expect an emergency C-section. Never push the cord back in.", tip:"Prolapsed cord: hand in, butt up, call for help.", hint:"Gravity can take the baby's weight off the <b>cord</b>." },
+    { cat:"ob", q:"A client on magnesium sulfate has no reflexes and a respiratory rate of 10. The nurse should prepare:", alt:["The antidote for magnesium toxicity is:","Magnesium sulfate toxicity is reversed with:"], opts:["Calcium gluconate","Naloxone","Vitamin K","Oxytocin"], a:0, why:"Lost reflexes and RR under 12 mean <b>magnesium toxicity</b>. Stop the infusion and give <b>calcium gluconate</b>. Also watch urine output of at least 30 mL an hour.", tip:"Mag check: reflexes, breathing, urine. Antidote calcium gluconate.", hint:"It's a mineral that starts with <b>C</b>." },
+    { cat:"ob", q:"Which findings are severe features of preeclampsia? Select all that apply.", alt:["Severe preeclampsia includes which? Select all that apply.","Which findings make preeclampsia severe? Select all that apply."], opts:["Severe headache","Blurred vision or seeing spots","Pain under the right ribs or in the upper belly","BP of 160/110 or higher","Mild ankle swelling","Fetal heart rate of 140"], a:[0,1,2,3], why:"Severe features: <b>headache, vision changes, RUQ or epigastric pain</b>, <b>BP of 160/110 or higher</b>, low platelets, and kidney or liver problems. Mild ankle swelling is common in pregnancy, and FHR 140 is normal.", tip:"Preeclampsia: high BP after 20 weeks. Headache and vision changes are red flags.", hint:"Which ones mean the brain, eyes, or <b>liver</b> are involved?" },
+    { cat:"ob", q:"A postpartum client's fundus is boggy and she's bleeding heavily. First action?", alt:["A soft, boggy uterus after delivery calls for:","First action for a boggy fundus:"], opts:["Massage the fundus","Give a laxative","Have her walk","Apply ice to the perineum"], a:0, why:"A boggy uterus can't clamp down on bleeding vessels. <b>Fundal massage</b> first, then uterotonic meds like oxytocin as ordered. Uterine atony is the number one cause of postpartum hemorrhage.", tip:"Boggy? Rub it. Off to one side? Have her pee.", hint:"The uterus has to <b>contract</b> to stop bleeding." },
+    { cat:"ob", q:"The day after delivery, the fundus is firm but off to the right and above the belly button. The nurse should:", alt:["A displaced fundus after delivery usually means:","Fundus deviated to the right postpartum. The nurse:"], opts:["Have her empty her bladder","Massage it hard","Call a code","Give oxytocin right away"], a:0, why:"A fundus pushed <b>off to the side</b> usually means a <b>full bladder</b>. That can keep the uterus from contracting and increase bleeding. Have her void, then recheck.", tip:"Fundus to the side = full bladder.", hint:"Something below it is <b>pushing</b> it up and over." },
+    { cat:"ob", q:"Which client needs RhoGAM after delivery?", alt:["RhoGAM is given to:","Postpartum RhoGAM is indicated for:"], opts:["Rh-negative mother who had an Rh-positive baby","Rh-positive mother with an Rh-negative baby","Any mother with type O blood","Rh-positive mother with an Rh-positive baby"], a:0, why:"<b>Rh-negative mom, Rh-positive baby</b>. RhoGAM keeps her from making antibodies that could attack a future Rh-positive baby. Given around <b>28 weeks</b> and within <b>72 hours</b> after delivery.", tip:"Rh-negative mom, Rh-positive baby, RhoGAM within 72 hours.", hint:"It protects a <b>negative</b> mom." },
+    { cat:"ob", q:"Painless, bright red vaginal bleeding in the third trimester suggests:", alt:["Which condition causes painless bright red bleeding late in pregnancy?","A client at 32 weeks has painless bright red bleeding. The nurse suspects:"], opts:["Placenta previa","Placental abruption","Normal labor","Preeclampsia"], a:0, why:"<b>Placenta previa</b> (placenta over the cervix) causes <b>painless bright red bleeding</b>. No vaginal exams. <b>Abruption</b> is painful with a rigid, board-like belly.", tip:"Previa: painless. Abruption: painful and rigid.", hint:"Pre<b>via</b> = in the <b>way</b> of the cervix, and it doesn't hurt." },
+    { cat:"ob", q:"Newborns routinely get vitamin K to:", alt:["Why do newborns get a vitamin K shot?","Vitamin K at birth prevents:"], opts:["Prevent bleeding","Prevent jaundice","Prevent eye infection","Boost the immune system"], a:0, why:"Newborns have <b>sterile guts</b> and can't make vitamin K yet, which they need for clotting. The shot prevents vitamin K deficiency bleeding. Erythromycin eye ointment prevents eye infection.", tip:"Vitamin K = clotting. Erythromycin = eyes.", hint:"Vitamin K is all about <b>clotting</b>." },
+    { cat:"ob", q:"What's the normal order of lochia after delivery?", alt:["Lochia changes in which order?","Postpartum discharge progresses from:"], opts:["Rubra, then serosa, then alba","Alba, then serosa, then rubra","Serosa, then rubra, then alba","It stays red the whole time"], a:0, why:"<b>Rubra</b> (red, first few days), <b>serosa</b> (pinkish-brown), then <b>alba</b> (white-yellow). Going back to bright red, or big clots, needs reporting.", tip:"Red, pink, white. Rubra, serosa, alba.", hint:"<b>Red</b> first, then lighter, then white." },
+    { cat:"ob", q:"The Apgar score is done at:", alt:["When is the Apgar score assessed?","Apgar scoring happens at:"], opts:["1 minute and 5 minutes after birth","Only at 24 hours","Before delivery","At discharge"], a:0, why:"Apgar at <b>1 and 5 minutes</b>: Appearance, Pulse, Grimace, Activity, Respiration, 0 to 2 points each. 7 to 10 is reassuring.", tip:"Apgar: color, heart rate, reflex, tone, breathing.", hint:"<b>Right after</b> birth, twice." },
+
+    // ---------- Pediatrics ----------
+    { cat:"peds", q:"A child is drooling, leaning forward, and has stridor. The nurse suspects epiglottitis. Which action should the nurse avoid?", alt:["With suspected epiglottitis, the nurse should NOT:","What's dangerous for a child with possible epiglottitis?"], opts:["Looking in the throat with a tongue depressor","Keeping the child calm","Letting the child sit up","Having emergency airway equipment ready"], a:0, why:"Poking the throat can cause a <b>spasm that closes the airway</b>. Keep the child calm and upright, and have airway equipment ready.", tip:"Epiglottitis: 3 Ds (drooling, dysphagia, distress), don't look in the throat.", hint:"The swollen flap could <b>slam shut</b>." },
+    { cat:"peds", q:"Which finding suggests dehydration in an infant?", alt:["An infant who's dehydrated will most likely have:","Which infant finding is a dehydration sign?"], opts:["Sunken fontanel and fewer wet diapers","Bulging fontanel","Weight gain","Lots of tears"], a:0, why:"Dehydrated infants have a <b>sunken fontanel</b>, <b>fewer wet diapers</b>, dry mouth, no tears, and are irritable or lethargic. A bulging fontanel points to increased ICP.", tip:"Sunken = dry. Bulging = pressure.", hint:"The soft spot <b>sinks</b> when the body's low on fluid." },
+    { cat:"peds", q:"A 4-week-old has projectile vomiting after feeds and an olive-shaped lump in the belly. The nurse suspects:", alt:["Projectile vomiting and an olive-shaped mass suggest:","Which condition causes projectile vomiting in a young infant?"], opts:["Pyloric stenosis","Intussusception","Celiac disease","Appendicitis"], a:0, why:"<b>Pyloric stenosis</b>: the stomach outlet muscle thickens, causing <b>projectile vomiting</b> and an <b>olive-shaped mass</b>. The baby's still hungry after vomiting.", tip:"Pyloric stenosis: projectile vomit, olive mass. Intussusception: currant jelly stool.", hint:"The <b>exit</b> of the stomach is too tight." },
+    { cat:"peds", q:"A toddler has sudden belly pain, a sausage-shaped mass, and red jelly-like stools. The nurse suspects:", alt:["Currant jelly stools point to:","Which condition causes red jelly-like stool in a toddler?"], opts:["Intussusception","Pyloric stenosis","Constipation","Hirschsprung's disease"], a:0, why:"<b>Intussusception</b>: the bowel telescopes into itself. Watch for <b>currant jelly stools</b>, a sausage-shaped mass, and pain that makes the child pull their knees up.", tip:"Telescoping bowel = currant jelly stool.", hint:"The bowel slides <b>into itself</b>, like a telescope." },
+    { cat:"peds", q:"A child with cystic fibrosis takes pancreatic enzymes. When should they be given?", alt:["Pancreatic enzymes for CF are taken:","Correct timing for CF enzyme capsules:"], opts:["With every meal and snack","Once a day at bedtime","Only when sick","On an empty stomach"], a:0, why:"Enzymes help digest food, so they go <b>with every meal and snack</b>. They can be opened and sprinkled on applesauce, but not crushed. CF is diagnosed with a sweat chloride test.", tip:"CF: enzymes with food, salty sweat, thick mucus.", hint:"They help <b>digest</b>. When do you need that?" },
+    { cat:"peds", q:"A child in sickle cell crisis is the priority for:", alt:["Main treatment for sickle cell crisis:","For a vaso-occlusive crisis, the nurse focuses on:"], opts:["IV fluids and pain management","Cold packs on the joints","Restricting fluids","Exercise"], a:0, why:"<b>Hydration</b> helps cells flow, and the crisis is very painful, so <b>pain meds</b> are a priority. Oxygen if hypoxic. Avoid cold, which causes more sickling.", tip:"Sickle cell crisis: fluids, pain control, oxygen, no cold.", hint:"Sickled cells <b>clump</b>. What thins things out?" },
+    { cat:"peds", q:"A child with tetralogy of Fallot turns blue during a crying spell. The nurse should:", alt:["During a tet spell, the nurse places the child:","For a hypercyanotic spell, the child should be put in:"], opts:["Knee-to-chest position","Flat on their back","Trendelenburg","Prone"], a:0, why:"<b>Knee-to-chest</b> (older kids squat) raises resistance in the body's arteries, pushing more blood to the lungs. Keep them calm and give oxygen.", tip:"Tet spell: knees to chest.", hint:"Older kids with this defect <b>squat</b> on their own." },
+    { cat:"peds", q:"By what age does an infant's birth weight usually triple?", alt:["Birth weight is expected to triple by:","An infant triples their birth weight at around:"], opts:["12 months","6 months","3 months","24 months"], a:0, why:"Birth weight usually <b>doubles by about 6 months</b> and <b>triples by about 12 months</b>.", tip:"Double at 6, triple at 12.", hint:"Doubles at 6 months, so tripling takes about <b>twice</b> as long." },
+    { cat:"peds", q:"Aspirin is avoided in children with viral illnesses because of the risk of:", alt:["Giving aspirin to a child with the flu can cause:","Why no aspirin for kids with chickenpox or the flu?"], opts:["Reye syndrome","Kawasaki disease","Asthma","Diabetes"], a:0, why:"Aspirin during a viral illness like flu or chickenpox is linked to <b>Reye syndrome</b>, which damages the liver and brain. Use acetaminophen or ibuprofen as directed instead.", tip:"Kids + virus + aspirin = Reye syndrome.", hint:"It's named after the doctor who described it, and it sounds like <b>ray</b>." },
+    { cat:"peds", q:"Which findings suggest increased ICP in an infant? Select all that apply.", alt:["Increased ICP in an infant shows as which? Select all that apply.","Which infant findings suggest pressure in the skull? Select all that apply."], opts:["Bulging fontanel","High-pitched cry","Growing head circumference","Sunset eyes","Sunken fontanel"], a:[0,1,2,3], why:"Infant skulls can expand, so watch for a <b>bulging fontanel, high-pitched cry, increasing head size</b>, and <b>sunset eyes</b>. A sunken fontanel means dehydration.", tip:"Infant ICP: bulging, high-pitched, big head, sunset eyes.", hint:"Pressure pushes things <b>outward</b>." },
+    { cat:"peds", q:"A child with croup has a barking cough. Which finding needs immediate attention?", alt:["In croup, which sign is the most worrisome?","Which croup finding needs urgent action?"], opts:["Stridor at rest with retractions","A barking cough","A hoarse voice","A low-grade fever"], a:0, why:"Barking cough and hoarseness are classic croup. <b>Stridor at rest with retractions</b> means the airway is getting critically narrow and needs treatment now.", tip:"Croup: barky cough is expected, stridor at rest is not.", hint:"Noisy breathing while just <b>sitting there</b> is a bad sign." },
+    { cat:"peds", q:"Which food is a choking hazard for a toddler?", alt:["Which snack should a 2-year-old avoid?","Toddler safety teaching: avoid giving:"], opts:["Whole grapes","Applesauce","Yogurt","Mashed banana"], a:0, why:"<b>Whole grapes</b>, hot dogs, nuts, popcorn, and hard candy are the right size and shape to block a toddler's airway. Cut grapes into quarters.", tip:"Round and firm = choking risk. Quarter them.", hint:"Which one is about the size of a toddler's <b>windpipe</b>?" },
+
+    // ---------- Mental Health ----------
+    { cat:"psych", q:"A depressed client is suddenly calm and giving away their belongings. The nurse should:", alt:["A depressed client suddenly seems happy and is giving things away. This means:","Which behavior is a warning sign for suicide?"], opts:["Assess for suicidal thoughts and a plan","Document that they're improving","Encourage more giving","Reduce how often they're checked"], a:0, why:"A sudden lift in mood plus <b>giving away possessions</b> can mean they've <b>made a plan</b>. Ask directly about suicide, a plan, and the means, and keep them safe.", tip:"Sudden calm + giving things away = ask directly.", hint:"Why would someone <b>give away</b> everything they own?" },
+    { cat:"psych", q:"Which nurse response is therapeutic?", alt:["Which statement uses therapeutic communication?","The best response to a client who says 'I feel hopeless' is:"], opts:["'Tell me more about how you're feeling.'","'Why do you feel that way?'","'Don't worry, everything will be fine.'","'I know exactly how you feel.'"], a:0, why:"<b>Open-ended</b> prompts invite the client to talk. 'Why' questions sound judgmental, false reassurance shuts them down, and 'I know how you feel' makes it about the nurse.", tip:"Avoid why, false reassurance, advice, and changing the subject.", hint:"Pick the one that keeps the client <b>talking</b>." },
+    { cat:"psych", q:"A client on haloperidol has a fever of 104, rigid muscles, and confusion. The nurse suspects:", alt:["High fever, rigidity, and confusion on an antipsychotic suggest:","Which emergency can antipsychotics cause?"], opts:["Neuroleptic malignant syndrome","Tardive dyskinesia","Normal side effects","Serotonin syndrome"], a:0, why:"<b>NMS</b>: high fever, <b>lead-pipe rigidity</b>, altered mental status, and unstable vitals. It's an emergency. Stop the drug, cool the client, and give supportive care.", tip:"NMS: hot, stiff, confused, after an antipsychotic.", hint:"It's a rare but deadly reaction to <b>antipsychotic</b> drugs." },
+    { cat:"psych", q:"A client on clozapine needs which lab monitored?", alt:["Clozapine requires regular checks of:","Which lab is critical for clozapine?"], opts:["WBC and absolute neutrophil count","Potassium","Liver enzymes only","INR"], a:0, why:"Clozapine can cause <b>agranulocytosis</b>, a dangerous drop in white cells. Check the <b>ANC</b> regularly and report fever or sore throat.", tip:"Clozapine: watch the white count, report sore throat or fever.", hint:"The risk is losing <b>infection-fighting</b> cells." },
+    { cat:"psych", q:"A client who drinks heavily was admitted 2 days ago. Now they're tremulous, sweating, seeing bugs, and have a HR of 128. The nurse expects:", alt:["Signs of alcohol withdrawal are usually treated with:","Which medication class treats alcohol withdrawal?"], opts:["Benzodiazepines","Naloxone","Disulfiram right away","Antipsychotics only"], a:0, why:"This looks like severe <b>alcohol withdrawal</b>, heading toward delirium tremens, which usually peaks around <b>48 to 72 hours</b>. <b>Benzodiazepines</b> are first line. Seizure precautions, fluids, and <b>thiamine</b> too.", tip:"Alcohol withdrawal: benzos, thiamine, seizure precautions.", hint:"The drug class for anxiety and seizures, like lorazepam." },
+    { cat:"psych", q:"Why is thiamine given to clients with long-term alcohol use?", alt:["Thiamine prevents which complication of alcoholism?","Vitamin B1 is given in alcohol use disorder to prevent:"], opts:["Wernicke encephalopathy","Liver failure","Pancreatitis","Hypertension"], a:0, why:"Heavy drinking depletes <b>thiamine (B1)</b>, which can cause <b>Wernicke encephalopathy</b>: confusion, eye movement problems, and an unsteady walk. Give thiamine before glucose.", tip:"Thiamine before glucose in alcohol use.", hint:"It's a <b>brain</b> problem named after a German doctor." },
+    { cat:"psych", q:"A client on disulfiram should be taught to avoid:", alt:["Disulfiram teaching includes avoiding:","Which product could cause a reaction with disulfiram?"], opts:["Mouthwash and cough syrup that contain alcohol","Dairy products","All protein","Caffeine"], a:0, why:"Any alcohol, even in <b>mouthwash, cough syrup, or some sauces</b>, can cause a reaction with flushing, vomiting, and a pounding headache.", tip:"Disulfiram: zero alcohol, check labels.", hint:"Alcohol hides in a lot of things in the <b>bathroom</b> cabinet." },
+    { cat:"psych", q:"A client says the voices are telling them to hurt others. Best response?", alt:["A client hears voices. The nurse's best response is:","Which response is right for a client who's hallucinating?"], opts:["'I don't hear the voices, but I know they seem real to you. What are they saying?'","'There aren't any voices.'","'What do the voices look like?'","'Just ignore them.'"], a:0, why:"Don't argue or play along. <b>Present reality</b>, acknowledge the feeling, and ask what the voices are saying, since <b>command hallucinations</b> to hurt others are a safety risk.", tip:"Hallucinations: don't argue, don't agree, present reality, check for commands.", hint:"Be honest about what <b>you</b> hear, but don't brush them off." },
+    { cat:"psych", q:"Which are positive symptoms of schizophrenia? Select all that apply.", alt:["Positive symptoms of schizophrenia include which? Select all that apply.","Which findings are positive symptoms? Select all that apply."], opts:["Hallucinations","Delusions","Disorganized speech","Flat affect","Lack of motivation"], a:[0,1,2], why:"<b>Positive</b> symptoms are things added: <b>hallucinations, delusions, disorganized speech</b>. <b>Negative</b> symptoms are things missing, like flat affect and lack of motivation.", tip:"Positive = extra stuff. Negative = stuff missing.", hint:"<b>Positive</b> means something <b>added</b> that shouldn't be there." },
+    { cat:"psych", q:"Which is the main difference between delirium and dementia?", alt:["Delirium differs from dementia because delirium:","Which describes delirium?"], opts:["Delirium comes on suddenly and is often reversible","Delirium develops slowly over years","Delirium is never reversible","Delirium only happens in young people"], a:0, why:"<b>Delirium</b> comes on <b>fast</b> (hours to days) from causes like infection, meds, or dehydration, and often clears when treated. <b>Dementia</b> is slow and progressive. A UTI is a classic cause of delirium in older adults.", tip:"Delirium: sudden, fluctuating, find the cause. Dementia: slow, steady decline.", hint:"Which one would you call a <b>sudden</b> change?" },
+    { cat:"psych", q:"A client is having a panic attack. The nurse should:", alt:["Best nursing action during a panic attack:","During acute panic, the nurse:"], opts:["Stay with the client and use short, calm statements","Leave them alone to calm down","Teach coping skills in detail right now","Ask them to explain what caused it"], a:0, why:"<b>Stay</b>, keep things calm and simple, and use short, direct statements. Teaching and exploring causes wait until the panic passes.", tip:"Panic: stay, calm, simple. Teach later.", hint:"Someone in a panic can't take in <b>a lot</b> of information." },
+    { cat:"psych", q:"A client with mania won't sit down to eat. The nurse offers:", alt:["Nutrition for a client in acute mania:","How does the nurse help a manic client eat?"], opts:["High-calorie finger foods they can eat on the go","A large three-course meal at the table","Nothing until they sit","Only liquids"], a:0, why:"Manic clients burn a ton of energy and won't sit still. <b>High-calorie finger foods</b> like sandwiches let them eat while moving. Keep the environment low-stimulation.", tip:"Mania: finger foods, low stimulation, rest.", hint:"Food they can <b>carry</b>." },
+
+    // ---------- Basic Care & Comfort ----------
+    { cat:"care", q:"Intact skin with redness that doesn't blanch is which pressure injury stage?", alt:["Non-blanchable redness on intact skin is a:","Which stage is intact skin that stays red when pressed?"], opts:["Stage 1","Stage 2","Stage 3","Stage 4"], a:0, why:"<b>Stage 1</b>: intact skin, non-blanchable redness. Stage 2: partial thickness, shallow open area or blister. Stage 3: full thickness, fat may show. Stage 4: bone, tendon, or muscle exposed.", tip:"1 red, 2 blister or shallow, 3 fat, 4 bone.", hint:"The skin isn't even <b>broken</b> yet." },
+    { cat:"care", q:"Which interventions help prevent pressure injuries? Select all that apply.", alt:["Pressure injury prevention includes which? Select all that apply.","Which actions reduce pressure injury risk? Select all that apply."], opts:["Reposition at least every 2 hours","Use a pressure-redistributing mattress","Keep skin clean and dry","Make sure they get enough protein","Massage reddened bony areas"], a:[0,1,2,3], why:"<b>Turning, a good mattress, clean dry skin, and protein</b> all help. <b>Don't massage</b> reddened bony spots, because that damages the tissue underneath.", tip:"Turn, cushion, keep dry, feed protein. Don't rub red spots.", hint:"Which one would actually <b>damage</b> the tissue?" },
+    { cat:"care", q:"A client using crutches is going up stairs. The nurse teaches:", alt:["Going up stairs with crutches, the client leads with:","Crutch stair teaching:"], opts:["Up with the good leg first","Up with the crutches first","Up with the bad leg first","Hop up both feet together"], a:0, why:"<b>Up with the good, down with the bad</b>. Going up: good leg, then crutches and bad leg. Going down: crutches and bad leg first, then good leg.", tip:"Good goes to heaven, bad goes to hell.", hint:"Up with the <b>good</b>, down with the <b>bad</b>." },
+    { cat:"care", q:"A client with weakness on the left side is using a cane. The nurse teaches the client to hold it:", alt:["A cane should be held on:","With left leg weakness, the cane goes in the:"], opts:["Right hand, the strong side","Left hand, the weak side","Either hand","Both hands"], a:0, why:"Hold the cane on the <b>strong side</b>, then move the cane and weak leg together. That spreads weight like a normal walking pattern.", tip:"Cane on the strong side, moves with the weak leg.", hint:"It goes on the <b>opposite</b> side from the weak leg." },
+    { cat:"care", q:"After a posterior hip replacement, which client action needs correction?", alt:["Hip precautions after a total hip replacement include avoiding:","Which movement is unsafe after a posterior hip replacement?"], opts:["Crossing their legs","Using a raised toilet seat","Keeping a pillow between the legs","Sitting in a high chair"], a:0, why:"After a posterior hip replacement: <b>no crossing legs</b>, no bending past 90 degrees, no turning the leg inward. Use an abduction pillow, a raised toilet seat, and high chairs.", tip:"Hip precautions: no crossing, no bending past 90, no turning in.", hint:"Which one could pop the new hip <b>out of the socket</b>?" },
+    { cat:"care", q:"A client in a new leg cast has pain that isn't helped by medication and gets worse when the toes are moved. The nurse suspects:", alt:["Pain out of proportion that gets worse with passive stretch suggests:","Which cast complication is an emergency?"], opts:["Compartment syndrome","Normal post-cast pain","Muscle spasm","Constipation"], a:0, why:"<b>Compartment syndrome</b>: swelling trapped inside the muscle compartment cuts off blood flow. Pain not relieved by meds and pain with <b>passive stretch</b> are early signs. Notify the provider now. Expect the cast to be loosened.", tip:"5 Ps: Pain, Pallor, Pulselessness, Paresthesia, Paralysis. Pain comes first.", hint:"Pressure is <b>building</b> inside the leg with nowhere to go." },
+    { cat:"care", q:"Which is the most reliable way to assess a client's pain?", alt:["The best indicator of pain is:","Pain assessment is most accurate when based on:"], opts:["The client's own report","Their vital signs","How they look to the nurse","What the family says"], a:0, why:"Pain is whatever the client says it is. <b>Self-report</b> is the gold standard. Vital signs and behavior help for clients who can't communicate.", tip:"Pain is what the client says it is.", hint:"Who actually <b>feels</b> it?" },
+    { cat:"care", q:"A client with dysphagia after a stroke is eating. Which action helps prevent aspiration?", alt:["Safe swallowing technique for a client with dysphagia:","Which helps a client with swallowing problems eat safely?"], opts:["Sit them upright and have them tuck their chin when swallowing","Lay them flat","Use thin liquids","Have them use a straw"], a:0, why:"Sit <b>upright at 90 degrees</b>, <b>tuck the chin</b>, use thickened liquids if ordered, small bites, and stay upright 30 minutes after. Avoid straws.", tip:"Dysphagia: sit up, chin down, thick liquids, no straws.", hint:"A <b>chin tuck</b> helps close off the airway." },
+    { cat:"care", q:"Which position is used to give an enema?", alt:["For an enema, the client is placed in:","Correct enema positioning:"], opts:["Left side-lying (Sims')","Right side-lying","Supine","Prone"], a:0, why:"<b>Left Sims'</b> follows the natural curve of the sigmoid colon, so the fluid flows in easier.", tip:"Enema: left side, knee bent.", hint:"The colon curves down on the <b>left</b> side." },
+    { cat:"care", q:"Where should a urinary catheter bag be kept?", alt:["To prevent CAUTI, the drainage bag is kept:","Correct placement for a Foley bag:"], opts:["Below the level of the bladder and off the floor","On the client's lap","Hanging on the side rail at bladder level","On the floor"], a:0, why:"Keep the bag <b>below the bladder</b> so urine doesn't flow back up, and <b>off the floor</b>. Hang it on the bed frame, not the side rail.", tip:"Foley: below the bladder, off the floor, no kinks.", hint:"Gravity keeps urine moving the <b>right way</b>." },
+    { cat:"care", q:"Why is early ambulation encouraged after surgery?", alt:["Getting a client up and walking after surgery helps prevent:","Early ambulation post-op reduces the risk of:"], opts:["Blood clots and pneumonia","Bleeding","Infection at the incision","Hair loss"], a:0, why:"Moving gets blood flowing and lungs expanding, which prevents <b>DVT, PE, pneumonia, atelectasis</b>, constipation, and ileus.", tip:"Move it or lose it: DVT, pneumonia, constipation.", hint:"What happens to blood that <b>sits still</b>?" },
+    { cat:"care", q:"An ice pack should usually be left on for about:", alt:["Cold therapy should be applied for:","How long should an ice pack stay on?"], opts:["15 to 20 minutes","2 hours","5 seconds","Overnight"], a:0, why:"Cold reduces swelling and pain, but more than about <b>15 to 20 minutes</b> can damage skin and cause a rebound effect. Always put a barrier between ice and skin.", tip:"Ice: 15 to 20 minutes, barrier on the skin.", hint:"About the length of a <b>TV episode</b> without ads." },
+
+  ];
+
+  const MNEMONICS = [
+    { word:"ABC", for:"who to see first", rows:[["A","<b>Airway</b>: stridor, swelling, can't protect it"],["B","<b>Breathing</b>: RR too low or high, SpO2 dropping"],["C","<b>Circulation</b>: bleeding, low BP, no pulse"],["M","Then <b>Maslow</b>: physical needs, then safety, then love, then esteem"],["!","Acute beats chronic, unstable beats stable, unexpected beats expected"]] },
+    { word:"EAT", for:"what the RN can't delegate to a CNA", rows:[["E","<b>Evaluate</b> how the client responded"],["A","<b>Assess</b>, including the first assessment and any new finding"],["T","<b>Teach</b>, like discharge or new meds"],["U","And anything with an <b>unstable</b> client"]] },
+    { word:"Isolation", for:"which precautions go with which bug", rows:[["Air","<b>Airborne</b> (N95, negative pressure): My Chicken Hez TB, Measles, Chickenpox, disseminated Herpes zoster, TB"],["Drop","<b>Droplet</b> (surgical mask): flu, pertussis, mumps, rubella, bacterial meningitis"],["Con","<b>Contact</b> (gown, gloves): MRSA, VRE, C. diff, scabies, lice, RSV"],["C.d","C. diff: <b>soap and water</b> and bleach, not alcohol gel"]] },
+    { word:"PPE", for:"the order on and off", rows:[["On","<b>Gown</b>, mask, goggles, <b>gloves</b> last"],["Off","<b>Gloves</b> first, goggles, gown, <b>mask</b> last"],["Why","Dirtiest off first, and the mask comes off once you're out of the air in the room"]] },
+    { word:"Antidotes", for:"the reversal drugs", rows:[["Opioids","<b>Naloxone</b>"],["Benzos","<b>Flumazenil</b>"],["Heparin","<b>Protamine sulfate</b>"],["Warfarin","<b>Vitamin K</b>"],["Tylenol","<b>Acetylcysteine</b>"],["Digoxin","<b>Digoxin immune fab</b>"],["Mag","<b>Calcium gluconate</b>"]] },
+    { word:"Drug levels", for:"the therapeutic ranges that get tested", rows:[["Dig","<b>Digoxin</b> 0.5 to 2.0 ng/mL, hold for apical HR under 60"],["Li","<b>Lithium</b> 0.6 to 1.2 mEq/L"],["Dil","<b>Phenytoin</b> 10 to 20 mcg/mL"],["INR","<b>Warfarin</b> goal INR 2 to 3 (most clients)"],["PTT","<b>Heparin</b> goal aPTT 1.5 to 2.5 times normal"]] },
+    { word:"Insulin", for:"onset, peak, and duration (approximate)", rows:[["Rapid","<b>Lispro, aspart</b>: onset about 15 min, peak about 1 hr, lasts 3 to 5 hr. Food on the tray first"],["Short","<b>Regular</b>: onset 30 to 60 min, peak 2 to 3 hr, lasts 5 to 8 hr. The only one that goes IV"],["Inter","<b>NPH</b> (cloudy): onset 1 to 2 hr, peak 4 to 12 hr, lasts 12 to 18 hr"],["Long","<b>Glargine</b>: no real peak, lasts about 24 hr. Never mix it"],["Mix","<b>Clear before cloudy</b>: regular, then NPH"]] },
+    { word:"Sugar", for:"high vs low blood glucose", rows:[["Low","<b>Cold and clammy, need some candy</b>: shaky, sweaty, fast HR, confused"],["High","<b>Hot and dry, sugar high</b>: thirsty, peeing a lot, flushed"],["15","<b>Rule of 15</b>: 15 g fast carbs, recheck in 15 minutes"],["DKA","Type 1, ketones, Kussmaul breathing, fruity breath. Watch K on insulin"]] },
+    { word:"ROME", for:"reading an ABG", rows:[["RO","<b>Respiratory Opposite</b>: pH and CO2 go opposite ways"],["ME","<b>Metabolic Equal</b>: pH and HCO3 go the same way"],["pH","<b>7.35 to 7.45</b>"],["CO2","<b>35 to 45</b> mmHg (the acid)"],["HCO3","<b>22 to 26</b> mEq/L (the base)"]] },
+    { word:"VEAL CHOP", for:"fetal heart rate patterns", rows:[["V → C","<b>Variable</b> decels: <b>Cord</b> compression. Change position"],["E → H","<b>Early</b> decels: <b>Head</b> compression. Usually fine"],["A → O","<b>Accelerations</b>: <b>OK</b>, good oxygen"],["L → P","<b>Late</b> decels: <b>Placental</b> insufficiency. Side-lying, stop oxytocin, O2, fluids, call"]] },
+    { word:"Lytes", for:"the big electrolytes, high vs low", rows:[["K","<b>3.5 to 5.0</b>. Low: weak, U waves. High: peaked T waves, arrest"],["Na","<b>135 to 145</b>. Off either way: brain changes, seizures. Correct slowly"],["Ca","<b>9.0 to 10.5</b>. Low: twitchy, Chvostek, Trousseau. High: weak, sluggish, stones"],["Mg","<b>1.3 to 2.1</b>. Low: twitchy like low Ca. High: no reflexes, slow breathing"]] },
+    { word:"Left vs Right", for:"heart failure", rows:[["L","<b>Left = Lungs</b>: crackles, dyspnea, orthopnea, pink frothy sputum"],["R","<b>Right = the Rest</b>: JVD, edema, weight gain, big liver"],["Wt","Report <b>2 to 3 lb in a day</b> or about 5 lb in a week"]] },
+    { word:"BE FAST", for:"stroke signs", rows:[["B","<b>Balance</b> loss"],["E","<b>Eyes</b>: vision changes"],["F","<b>Face</b> drooping"],["A","<b>Arm</b> weakness"],["S","<b>Speech</b> trouble"],["T","<b>Time</b>: note last known well, call it in. tPA window is about 3 to 4.5 hr"]] },
+    { word:"RACE · PASS", for:"fire safety", rows:[["R","<b>Rescue</b> anyone in danger"],["A","<b>Alarm</b>, pull it"],["C","<b>Contain</b>, close doors"],["E","<b>Extinguish</b> if it's small"],["PASS","<b>Pull</b> the pin, <b>Aim</b> at the base, <b>Squeeze</b>, <b>Sweep</b>"]] },
+    { word:"Mobility", for:"canes, crutches, and new hips", rows:[["Cane","Hold on the <b>strong</b> side, move it with the weak leg"],["Stairs","<b>Up with the good, down with the bad</b>"],["Crutch","2 to 3 finger widths below the armpit, weight on the hands"],["Hip","No crossing legs, no bending past <b>90</b>, no turning the leg in"]] },
+    { word:"Pressure injuries", for:"staging", rows:[["1","Intact skin, red, <b>doesn't blanch</b>"],["2","Partial thickness, shallow open area or <b>blister</b>"],["3","Full thickness, <b>fat</b> may show"],["4","<b>Bone, tendon, or muscle</b> exposed"],["U","<b>Unstageable</b>: covered in slough or eschar so you can't see the base"]] },
+  ];
+  // pick one of a question's wordings at random, never the same one twice in a row
+  const lastStem = {};
+  function pickStem(idx){
+    const stems = [BANK[idx].q, ...(BANK[idx].alt || [])];
+    let k = Math.floor(Math.random() * stems.length);
+    if (stems.length > 1 && k === lastStem[idx]) k = (k + 1 + Math.floor(Math.random() * (stems.length - 1))) % stems.length;
+    lastStem[idx] = k;
+    return stems[k];
+  }
+
+  let multi = false, cat = "all", answer = 0, answered = false, right = 0, total = 0, streak = 0, curIdx = -1, queue = [], hintUsed = false;
+  const MKEY = "nclex_mastered_v1";
+  const mastered = new Set((() => { try { return JSON.parse(localStorage.getItem(MKEY)) || []; } catch { return []; } })());
+  const saveMastered = () => { try { localStorage.setItem(MKEY, JSON.stringify([...mastered])); } catch {} };
+  const inCat = () => cat === "all" ? BANK.map((_, i) => i) : BANK.map((_, i) => i).filter(i => BANK[i].cat === cat);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const col = c => (CATS[c] || CATS.all).color;
+
+  function renderCats(){
+    $("cats").innerHTML = Object.entries(CATS).map(([k, o]) => {
+      const on = k === cat, c = o.color;
+      const style = on ? `background:${c};border-color:${c};color:#061018` : `color:${c}`;
+      return `<button type="button" class="cat" data-c="${k}" aria-pressed="${on}" style="${style}"><span class="dot" style="background:${on ? '#061018' : c}"></span>${o.name}</button>`;
+    }).join("");
+  }
+  $("cats").addEventListener("click", e => {
+    const b = e.target.closest(".cat"); if (!b) return;
+    cat = b.dataset.c; renderCats(); queue = [];
+    if (!$("quiz").hidden) newQuestion(); else if (!$("study").hidden) buildStudy();
+  });
+
+  const LETTERS = ["A", "B", "C", "D", "E", "F"];
+  function tipHTML(t){ return t ? `<div class="tip"><span class="ic">💡</span><div><b>Remember</b>${t}</div></div>` : ""; }
+
+  const remainingPool = () => inCat().filter(i => !mastered.has(i));
+  function syncProgress(){
+    const all = inCat();
+    $("sc-mastered").textContent = all.filter(i => mastered.has(i)).length;
+    $("sc-pool").textContent = all.length;
+  }
+  function callCalvin(){
+    if (hintUsed || answered) return;
+    hintUsed = true;
+    const btn = $("q-call"); if (btn) { btn.disabled = true; btn.textContent = "📞 On the line"; }
+    const h = BANK[curIdx] && BANK[curIdx].hint;
+    if (h) $("q-phone").insertAdjacentHTML("beforeend",
+      `<div class="hint"><div class="ava">🧑‍⚕️</div><div><p class="who">Calvin on the phone</p><p class="msg">${h}</p></div></div>`);
+  }
+  function newQuestion(){
+    answered = false; hintUsed = false;
+    // draw without replacement from the questions not yet mastered, so you don't
+    // see one again until the rest of the deck has come up, and never once it's right
+    if (queue.length === 0) {
+      const rem = remainingPool();
+      if (rem.length === 0) { showCleared(); syncProgress(); return; }
+      queue = shuffle(rem.slice());
+      if (queue.length > 1 && queue[0] === curIdx) queue.push(queue.shift());
+    }
+    const idx = queue.shift();
+    curIdx = idx;
+    const item = BANK[idx], c = col(item.cat);
+    const order = shuffle(item.opts.map((_, i) => i));
+    multi = Array.isArray(item.a);
+    answer = multi ? item.a.map(k => order.indexOf(k)) : order.indexOf(item.a);
+    $("q-cat").style.cssText = `color:${c};background:color-mix(in srgb,${c} 15%,transparent);border-color:color-mix(in srgb,${c} 40%,transparent)`;
+    $("q-cat").innerHTML = `<span class="dot" style="width:7px;height:7px;border-radius:50%;background:${c}"></span>${DOMAIN[item.cat].name}`;
+    $("q-text").textContent = pickStem(idx).replace(/\s*Select all that apply\.?\s*$/i, "");
+    $("q-sata").hidden = !multi;
+    $("q-opts").innerHTML = order.map((oi, pos) => `<button type="button" class="opt${multi ? " multi" : ""}" data-pos="${pos}"${multi ? ' aria-pressed="false"' : ""}><span class="ltr">${LETTERS[pos]}</span><span class="txt">${item.opts[oi]}</span></button>`).join("");
+    $("q-submit").innerHTML = multi ? `<button type="button" class="submit" id="q-go" disabled>Submit answer</button>` : "";
+    if (multi) $("q-go").addEventListener("click", () => grade([...document.querySelectorAll(".opt.sel")].map(o => Number(o.dataset.pos))));
+    $("q-phone").innerHTML = `<div class="phone"><button type="button" id="q-call">📞 Phone a Calvin</button></div>`;
+    $("q-call").addEventListener("click", callCalvin);
+    $("q-verdict").innerHTML = "";
+    syncProgress();
+  }
+  function showCleared(){
+    curIdx = -1;
+    $("q-cat").style.cssText = ""; $("q-cat").innerHTML = "";
+    $("q-text").textContent = "";
+    $("q-opts").innerHTML = ""; $("q-phone").innerHTML = ""; $("q-submit").innerHTML = ""; $("q-sata").hidden = true;
+    const label = cat === "all" ? "the whole question bank" : DOMAIN[cat].name;
+    $("q-verdict").innerHTML = `<div class="verdict good">
+      <div class="verdict-h"><span class="badge">🎉</span>Deck cleared</div>
+      <div class="verdict-b"><p class="why">You got every question in <b>${label}</b> right. That's the whole thing mastered. Reset to run it again, or switch categories up top.</p>
+      <button type="button" class="next" id="q-again">Reset this deck →</button></div></div>`;
+    $("q-again").addEventListener("click", resetDeck);
+    $("q-again").focus();
+  }
+  function resetDeck(){
+    inCat().forEach(i => mastered.delete(i)); saveMastered();
+    queue = []; curIdx = -1; newQuestion();
+  }
+  $("q-reset").addEventListener("click", () => { resetDeck(); syncProgress(); });
+  $("q-opts").addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b || answered) return;
+    if (multi) {
+      const on = !b.classList.contains("sel");
+      b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on));
+      $("q-go").disabled = !document.querySelector(".opt.sel");
+      return;
+    }
+    grade([Number(b.dataset.pos)]);
+  });
+  function grade(picked){
+    if (answered) return;
+    answered = true; total++;
+    const want = multi ? answer : [answer];
+    const ok = picked.length === want.length && picked.every(p => want.includes(p));
+    if (ok) { right++; streak++; mastered.add(curIdx); saveMastered(); } else streak = 0;
+    let missed = 0;
+    document.querySelectorAll(".opt").forEach((o, i) => {
+      o.disabled = true; o.classList.remove("sel");
+      const isAns = want.includes(i), chose = picked.includes(i);
+      if (isAns && (chose || !multi)) o.classList.add("correct");
+      else if (isAns) { o.classList.add("missed"); o.insertAdjacentHTML("beforeend", '<span class="flag">Missed</span>'); missed++; }
+      else if (chose) o.classList.add("wrong");
+      else o.classList.add("dim");
+    });
+    const go = $("q-go"); if (go) go.remove();
+    const call = $("q-call"); if (call && !hintUsed) call.disabled = true;
+    $("sc-right").textContent = right; $("sc-total").textContent = total; $("sc-streak").textContent = streak;
+    const pct = total ? Math.round(right / total * 100) : 0;
+    $("sc-pct").textContent = total ? pct + "%" : ""; $("acc-bar").style.width = pct + "%";
+    syncProgress();
+    const item = BANK[curIdx];
+    const note = multi && !ok ? `<p class="why" style="color:var(--dim);margin-bottom:10px">On select all that apply, you need every right answer and none of the wrong ones. Green is right, red is wrong, and dashed amber is one you missed.</p>` : "";
+    $("q-verdict").innerHTML = `<div class="verdict ${ok ? "good" : "bad"}">
+      <div class="verdict-h"><span class="badge">${ok ? "✓" : "✕"}</span>${ok ? "Correct" : "Not quite"}</div>
+      <div class="verdict-b">${note}<p class="why">${item.why}</p>${tipHTML(item.tip)}<button type="button" class="next" id="q-next">Next question →</button></div></div>`;
+    $("q-next").addEventListener("click", newQuestion);
+    $("q-next").focus();
+  }
+
+  // Study mode: one collapsible section per topic, compact question cards that
+  // open to show the why, and a search box that filters as you type.
+  const stripTags = s => String(s).replace(/<[^>]*>/g, "");
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function hl(html, term){
+    if (!term) return html;
+    const re = new RegExp("(" + escRe(term) + ")", "gi");
+    return html.split(/(<[^>]*>)/).map(p => p.startsWith("<") ? p : p.replace(re, "<mark>$1</mark>")).join("");
+  }
+  const ansText = it => Array.isArray(it.a) ? it.a.map(k => it.opts[k]).join(" · ") : it.opts[it.a];
+  function buildStudy(){
+    const term = ($("s-search").value || "").trim();
+    const t = term.toLowerCase();
+    const pool = inCat().filter(i => {
+      if (!t) return true;
+      const it = BANK[i];
+      return [it.q, ansText(it), stripTags(it.why), stripTags(it.tip || ""), ...(it.alt || [])].join(" ").toLowerCase().includes(t);
+    });
+    const order = cat === "all" ? Object.keys(DOMAIN) : [cat];
+    const openAll = !!t || cat !== "all";
+    let html = "";
+    for (const c of order) {
+      const items = pool.filter(i => BANK[i].cat === c); if (!items.length) continue;
+      const cc = DOMAIN[c].color;
+      html += `<details class="ssec"${openAll ? " open" : ""}><summary style="color:${cc}"><span class="dot" style="background:${cc}"></span>${DOMAIN[c].name}<span class="num">${items.length}</span><span class="chev">▶</span></summary><div class="sbody">`;
+      html += items.map(i => { const it = BANK[i]; return `<details class="sq"><summary><p class="qq">${hl(it.q.replace(/\s*Select all that apply\.?\s*$/i, ""), term)}${Array.isArray(it.a) ? '<span class="scard-sata">SATA</span>' : ""}</p><p class="aa"><span>✓</span><span>${hl(ansText(it), term)}</span></p></summary><div class="more"><p class="why">${hl(it.why, term)}</p>${tipHTML(it.tip)}</div></details>`; }).join("");
+      html += `</div></details>`;
+    }
+    $("study-list").innerHTML = html || `<div class="sempty">Nothing matches “${term.replace(/[<>&]/g, "")}”. Try a different word.</div>`;
+    $("s-count").textContent = t ? `${pool.length} match${pool.length === 1 ? "" : "es"}` : `${pool.length} questions · tap a topic to open it, tap a question for the why`;
+    syncToggle();
+  }
+  function syncToggle(){
+    const secs = [...document.querySelectorAll("#study-list .ssec")];
+    $("s-toggle").textContent = secs.length && secs.every(s => s.open) ? "Close all" : "Open all";
+  }
+  $("s-search").addEventListener("input", buildStudy);
+  $("s-toggle").addEventListener("click", () => {
+    const secs = [...document.querySelectorAll("#study-list .ssec")];
+    const open = !secs.every(s => s.open);
+    secs.forEach(s => s.open = open);
+    syncToggle();
+  });
+  $("study-list").addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("ssec")) syncToggle(); }, true);
+
+
+  function buildMemory(){
+    $("mem-list").innerHTML = MNEMONICS.map(m => `<div class="mcard">
+      <div class="mcard-h"><span class="word">${m.word}</span><span class="for">for ${m.for}</span></div>
+      <div class="mrows">${m.rows.map(([k, v]) => `<div class="mrow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("")}</div>
+    </div>`).join("");
+  }
+
+  // ---------- Lab values drill: call each value low, normal, or high ----------
+  // [group, name, unit, low, high, decimals, lowNote, highNote]
+  const LABS = [
+    ["Electrolytes","Sodium (Na)","mEq/L",135,145,0,"Confusion, seizures. Correct slowly.","Thirst, confusion, dry mucous membranes."],
+    ["Electrolytes","Potassium (K)","mEq/L",3.5,5.0,1,"Weakness, cramps, flat T and U waves.","Peaked T waves. Dysrhythmia and arrest risk."],
+    ["Electrolytes","Chloride (Cl)","mEq/L",98,106,0,"",""],
+    ["Electrolytes","Calcium (Ca)","mg/dL",9.0,10.5,1,"Tingling, Chvostek's, Trousseau's, laryngospasm.","Weakness, constipation, kidney stones."],
+    ["Electrolytes","Magnesium (Mg)","mEq/L",1.3,2.1,1,"Twitchy, tremors, dysrhythmias.","Lost reflexes, slow breathing. Antidote calcium gluconate."],
+    ["Electrolytes","Phosphorus","mg/dL",3.0,4.5,1,"","Common in kidney failure. Goes opposite of calcium."],
+    ["Chemistry","Fasting glucose","mg/dL",70,100,0,"Rule of 15: fast carbs, recheck in 15.","Think diabetes, stress, steroids."],
+    ["Chemistry","BUN","mg/dL",10,20,0,"","Dehydration or kidney trouble."],
+    ["Chemistry","Creatinine","mg/dL",0.6,1.2,1,"","The best single lab for kidney function."],
+    ["Chemistry","Albumin","g/dL",3.5,5.0,1,"Poor nutrition, liver disease, edema, slow healing.",""],
+    ["Blood counts","WBC","/mm³",5000,10000,-2,"Neutropenia risk. Protective precautions.","Infection or inflammation."],
+    ["Blood counts","Hemoglobin (female)","g/dL",12,16,1,"Anemia or bleeding.",""],
+    ["Blood counts","Hemoglobin (male)","g/dL",14,18,1,"Anemia or bleeding.",""],
+    ["Blood counts","Hematocrit (female)","%",37,47,0,"Anemia or bleeding.","Often dehydration."],
+    ["Blood counts","Platelets","/mm³",150000,400000,-3,"Bleeding precautions. Under 50,000 is high risk.","Clotting risk."],
+    ["Clotting","INR (no anticoagulant)","",0.8,1.1,1,"","Bleeding risk if not on warfarin."],
+    ["Clotting","INR on warfarin (goal)","",2.0,3.0,1,"Clot risk. Dose may go up.","Bleeding risk. Hold and call. Antidote vitamin K."],
+    ["Clotting","aPTT (no heparin)","sec",30,40,0,"","On heparin, the goal is 1.5 to 2.5 times normal."],
+    ["ABGs","pH","",7.35,7.45,2,"Acidosis.","Alkalosis."],
+    ["ABGs","PaCO2","mmHg",35,45,0,"Blowing off too much CO2: respiratory alkalosis.","Retaining CO2: respiratory acidosis."],
+    ["ABGs","HCO3","mEq/L",22,26,0,"Metabolic acidosis.","Metabolic alkalosis."],
+    ["ABGs","PaO2","mmHg",80,100,0,"Hypoxemia.",""],
+    ["Drug levels","Digoxin","ng/mL",0.5,2.0,1,"","Toxic: nausea, halos, dysrhythmias."],
+    ["Drug levels","Lithium","mEq/L",0.6,1.2,1,"Not therapeutic.","Toxic: vomiting, diarrhea, tremors, confusion."],
+    ["Drug levels","Phenytoin","mcg/mL",10,20,0,"Seizure risk.","Toxic: nystagmus, unsteady walk, slurred speech."],
+    ["Urine","Urine specific gravity","",1.005,1.030,3,"Dilute. Overhydrated or DI.","Concentrated. Dehydrated or SIADH."]
+  ];
+  const LKEY = "nclex_lab_best_v1";
+  const fmtNum = (v, d) => d < 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(d);
+  const roundTo = (v, d) => d < 0 ? Math.round(v / Math.pow(10, -d)) * Math.pow(10, -d) : Number(v.toFixed(d));
+  let lCur = null, lDone = false, lStreak = 0, lRight = 0, lTotal = 0, lLast = -1;
+  const lBest = () => { try { return Number(localStorage.getItem(LKEY)) || 0; } catch { return 0; } };
+  const rangeTxt = L => `${fmtNum(L[3], L[5])} to ${fmtNum(L[4], L[5])}${L[2] ? " " + L[2] : ""}`;
+  function labNext(){
+    lDone = false;
+    let i; do { i = Math.floor(Math.random() * LABS.length); } while (i === lLast && LABS.length > 1); lLast = i;
+    const L = LABS[i], lo = L[3], hi = L[4], w = hi - lo;
+    const kind = ["low", "normal", "high"][Math.floor(Math.random() * 3)];
+    let v;
+    if (kind === "normal") v = lo + w * (0.12 + Math.random() * 0.76);
+    else if (kind === "low") v = Math.max(lo - w * (0.15 + Math.random() * 0.65), lo * (0.3 + Math.random() * 0.5));
+    else v = hi + w * (0.15 + Math.random() * 0.65);
+    v = roundTo(v, L[5]);
+    const truth = v < lo ? "low" : v > hi ? "high" : "normal";
+    lCur = { L, v, truth };
+    $("l-name").textContent = L[1];
+    $("l-val").innerHTML = `${fmtNum(v, L[5])}${L[2] ? `<small>${L[2]}</small>` : ""}`;
+    document.querySelectorAll(".lbtn").forEach(b => { b.disabled = false; b.className = "lbtn"; });
+    $("l-fb").innerHTML = "";
+  }
+  $("l-btns").addEventListener("click", e => {
+    const b = e.target.closest(".lbtn"); if (!b || lDone || !lCur) return;
+    lDone = true; lTotal++;
+    const ok = b.dataset.v === lCur.truth;
+    if (ok) { lRight++; lStreak++; } else lStreak = 0;
+    if (lStreak > lBest()) { try { localStorage.setItem(LKEY, String(lStreak)); } catch {} }
+    document.querySelectorAll(".lbtn").forEach(x => { x.disabled = true; x.classList.add(x.dataset.v === lCur.truth ? "correct" : x === b ? "wrong" : "dim"); });
+    $("l-streak").textContent = lStreak; $("l-right").textContent = lRight; $("l-total").textContent = lTotal; $("l-best").textContent = Math.max(lBest(), lStreak);
+    const L = lCur.L, note = lCur.truth === "low" ? L[6] : lCur.truth === "high" ? L[7] : "";
+    const word = lCur.truth === "normal" ? "in range" : lCur.truth;
+    $("l-fb").innerHTML = `<div class="verdict ${ok ? "good" : "bad"}"><div class="verdict-h"><span class="badge">${ok ? "✓" : "✕"}</span>${ok ? "Correct" : "Not quite"}, it's ${word}</div>
+      <div class="verdict-b"><p class="why">${L[1]}: <b>${rangeTxt(L)}</b>.${note ? " " + note : ""}</p><button type="button" class="next" id="l-next">Next value →</button></div></div>`;
+    $("l-next").addEventListener("click", labNext); $("l-next").focus();
+  });
+  function labTable(){
+    let g = "", html = '<table class="ltable">';
+    for (const L of LABS) { if (L[0] !== g) { g = L[0]; html += `<tr class="grp"><td colspan="2">${g}</td></tr>`; } html += `<tr><td>${L[1]}</td><td>${rangeTxt(L)}</td></tr>`; }
+    $("l-table").innerHTML = html + "</table>";
+  }
+  function flowStart(){ $("l-best").textContent = lBest(); labTable(); labNext(); }
+
+  let memBuilt = false, flowBuilt = false;
+  function setMode(m){
+    $("m-quiz").setAttribute("aria-pressed", String(m === "quiz"));
+    $("m-study").setAttribute("aria-pressed", String(m === "study"));
+    $("m-mem").setAttribute("aria-pressed", String(m === "mem"));
+    $("m-flow").setAttribute("aria-pressed", String(m === "flow"));
+    $("quiz").hidden = m !== "quiz"; $("study").hidden = m !== "study"; $("memory").hidden = m !== "mem"; $("flow").hidden = m !== "flow";
+    $("cats").style.display = m === "mem" || m === "flow" ? "none" : "flex";
+    if (m === "flow" && !flowBuilt) { flowStart(); flowBuilt = true; }
+    if (m === "quiz" && curIdx < 0) newQuestion();
+    if (m === "study") buildStudy();
+    if (m === "mem" && !memBuilt) { buildMemory(); memBuilt = true; }
+    window.scrollTo(0, 0);
+  }
+  $("m-quiz").addEventListener("click", () => setMode("quiz"));
+  $("m-study").addEventListener("click", () => setMode("study"));
+  $("m-mem").addEventListener("click", () => setMode("mem"));
+  $("m-flow").addEventListener("click", () => setMode("flow"));
+
+  renderCats();
+  newQuestion();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<style>
+#a2hs{position:fixed;right:16px;bottom:16px;z-index:50;display:none;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--cyan,#7c9cff);color:#060b1f;font:700 .92rem var(--disp,system-ui,sans-serif);padding:12px 18px;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+#a2hs.show{display:inline-flex}
+#a2hs-sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+#a2hs-sheet.show{display:flex}
+#a2hs-card{background:var(--panel,#111c24);border:1px solid var(--line,#223542);border-bottom:0;border-radius:18px 18px 0 0;max-width:460px;width:100%;padding:22px 20px 30px;color:var(--ink,#e8f1f4);animation:a2up .25s ease}
+@keyframes a2up{from{transform:translateY(20px);opacity:.4}to{transform:none;opacity:1}}
+#a2hs-card h3{margin:0 0 4px;font:600 1.2rem var(--disp,system-ui,sans-serif)}
+#a2hs-card p{margin:0 0 14px;color:var(--dim,#8aa0ab);font-size:.92rem}
+#a2hs-card ol{margin:0;padding-left:22px;line-height:1.8;font-size:.98rem}
+#a2hs-card li b{color:var(--cyan,#7c9cff)}
+#a2hs-card .si{display:inline-block;width:15px;height:15px;vertical-align:-3px;color:var(--cyan,#7c9cff)}
+#a2hs-card .x{margin-top:20px;width:100%;appearance:none;border:1px solid var(--line,#223542);background:transparent;color:var(--ink,#e8f1f4);font:600 .95rem var(--disp,system-ui,sans-serif);padding:12px;border-radius:12px;cursor:pointer}
+</style>
+<button id="a2hs" type="button" aria-label="Install this app">&#x2b07; Install app</button>
+<div id="a2hs-sheet" role="dialog" aria-modal="true"><div id="a2hs-card">
+  <h3>Add to your Home Screen</h3>
+  <p>Install this as an app so it opens full screen and works offline.</p>
+  <ol>
+    <li>Tap the <b>Share</b> button <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg> at the bottom of Safari.</li>
+    <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+    <li>Tap <b>Add</b> in the top corner. Done.</li>
+  </ol>
+  <button class="x" type="button" id="a2hs-x">Got it</button>
+</div></div>
+<script>
+(function(){
+  var btn=document.getElementById('a2hs'), sheet=document.getElementById('a2hs-sheet'), x=document.getElementById('a2hs-x');
+  if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true) return;
+  var deferred=null;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.classList.add('show');});
+  if(isIOS) btn.classList.add('show');
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null;btn.classList.remove('show');});}
+    else{sheet.classList.add('show');}
+  });
+  x.addEventListener('click',function(){sheet.classList.remove('show');});
+  sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('show');});
+  window.addEventListener('appinstalled',function(){btn.classList.remove('show');sheet.classList.remove('show');});
+})();
+</script>
+</body>
+</html>
